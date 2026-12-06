@@ -60,22 +60,22 @@
       sub: '全是基础题，先看看哪儿漏了',
       minutes: 60,
       slots: [
-        // ---- 一、填空 12 题 × 2 分 = 24 ----
-        { sec: 'fill', score: 2, tpl: 'T-0103-A' },   // 万级数的读法
+        // ---- 一、填空 10 题 × 2 分 = 20 ----
         { sec: 'fill', score: 2, tpl: 'T-0105-A' },   // 整万数改写成"万"
         { sec: 'fill', score: 2, tpl: 'T-0106-E' },   // 省略万位后面的尾数
         { sec: 'fill', score: 2, tpl: 'T-0202-A' },   // 给度数判断角的类型
         { sec: 'fill', score: 2, tpl: 'T-0204-F' },   // 平角是几个直角
-        { sec: 'fill', score: 2, tpl: 'T-0401-B' },   // 整百 × 整十
         { sec: 'fill', score: 2, tpl: 'T-0405-A' },   // 一个乘数乘几，积跟着乘几
         { sec: 'fill', score: 2, tpl: 'T-0501-A' },   // 单价 × 数量
         { sec: 'fill', score: 2, tpl: 'T-0502-A' },   // 速度 × 时间
         { sec: 'fill', score: 2, tpl: 'T-0601-A' },   // 长方形面积（口算）
         { sec: 'fill', score: 2, tpl: 'T-0604-E' },   // 1 平方米 = 多少平方分米
         { sec: 'fill', score: 2, tpl: 'T-0701-A' },   // 读条形图：某一项是多少
-        // ---- 二、判断 2 题 × 2 分 = 4（真·对错两选项）----
+        // ---- 二、判断 4 题 × 2 分 = 8（真·对错两选项）----
         { sec: 'judge', score: 2, tpl: 'T-0404-G' },  // 积末尾 0 的个数
         { sec: 'judge', score: 2, tpl: 'T-0403-D' },  // 十位乘出来的表示几个十
+        { sec: 'judge', score: 2, tpl: 'T-0606-A' },  // 周长与面积比较（新）
+        { sec: 'judge', score: 2, tpl: 'T-0606-B' },  // 周长相等面积不等（新）
         // ---- 三、选择 8 题 × 3 分 = 24 ----
         { sec: 'choice', score: 3, tpl: 'T-0103-D' }, // 读作要读几个零
         { sec: 'choice', score: 3, tpl: 'T-0106-H' }, // 改写还是求近似数
@@ -110,13 +110,11 @@
       sub: '基础 + 巩固档，练熟了再往上走',
       minutes: 70,
       slots: [
-        // ---- 一、填空 12 题 × 2 分 = 24 ----
-        { sec: 'fill', score: 2, tpl: 'T-0103-B' },   // 亿级数的读法
+        // ---- 一、填空 10 题 × 2 分 = 20 ----
         { sec: 'fill', score: 2, tpl: 'T-0105-C' },   // 整万数改写（万位是三位数）
         { sec: 'fill', score: 2, tpl: 'T-0106-A' },   // 省略万位后面的尾数
         { sec: 'fill', score: 2, tpl: 'T-0203-A' },   // 平角分成两个角
         { sec: 'fill', score: 2, tpl: 'T-0204-A' },   // 周角/平角/直角换算
-        { sec: 'fill', score: 2, tpl: 'T-0405-B' },   // 两个乘数都乘几
         { sec: 'fill', score: 2, tpl: 'T-0501-C' },   // 求单价
         { sec: 'fill', score: 2, tpl: 'T-0502-C' },   // 求时间
         { sec: 'fill', score: 2, tpl: 'T-0601-C' },   // 已知面积求另一条边
@@ -126,6 +124,8 @@
         // ---- 二、判断 2 题 × 2 分 = 4 ----
         { sec: 'judge', score: 2, tpl: 'T-0404-G' },
         { sec: 'judge', score: 2, tpl: 'T-0403-D' },
+        { sec: 'judge', score: 2, tpl: 'T-0606-A' },
+        { sec: 'judge', score: 2, tpl: 'T-0606-B' },
         // ---- 三、选择 8 题 × 3 分 = 24 ----
         { sec: 'choice', score: 3, tpl: 'T-0106-J' }, // 哪个数最接近 36 万
         { sec: 'choice', score: 3, tpl: 'T-0301-B' }, // 判断是否互相垂直（易混）
@@ -160,13 +160,11 @@
       sub: '带挑战题，接近真实卷的难度',
       minutes: 80,
       slots: [
-        // ---- 一、填空 12 题 × 2 分 = 24 ----
-        { sec: 'fill', score: 2, tpl: 'T-0103-C' },   // 多个连续 0 的读法
+        // ---- 一、填空 10 题 × 2 分 = 20 ----
         { sec: 'fill', score: 2, tpl: 'T-0105-D' },   // 整亿数改写（亿位三位数）
         { sec: 'fill', score: 2, tpl: 'T-0106-C' },   // 省略万位（万位三位数）
         { sec: 'fill', score: 2, tpl: 'T-0203-G' },   // 钟面上的夹角
         { sec: 'fill', score: 2, tpl: 'T-0204-C' },   // 周角/平角/直角换算
-        { sec: 'fill', score: 2, tpl: 'T-0405-D' },   // 一乘一除，积不变
         { sec: 'fill', score: 2, tpl: 'T-0501-F' },   // 带多余条件的总价题
         { sec: 'fill', score: 2, tpl: 'T-0502-C' },   // 求时间
         { sec: 'fill', score: 2, tpl: 'T-0601-E' },   // 面积单位混排
@@ -176,6 +174,8 @@
         // ---- 二、判断 2 题 × 2 分 = 4 ----
         { sec: 'judge', score: 2, tpl: 'T-0404-G' },
         { sec: 'judge', score: 2, tpl: 'T-0403-D' },
+        { sec: 'judge', score: 2, tpl: 'T-0606-A' },
+        { sec: 'judge', score: 2, tpl: 'T-0606-B' },
         // ---- 三、选择 8 题 × 3 分 = 24 ----
         { sec: 'choice', score: 3, tpl: 'T-0106-I' }, // 近似数与原数最多相差多少
         { sec: 'choice', score: 3, tpl: 'T-0301-G' }, // 平行线间的垂直线段处处相等

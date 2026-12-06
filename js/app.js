@@ -25,6 +25,9 @@
   };
   // 跨设备同步。没引 cloud.js 时这里是 null，同步调用全部跳过，项目照常跑。
   var F = (typeof window !== 'undefined' && window.FamilySync) ? window.FamilySync : null;
+  // 做题进度同步：整份覆盖，不做逐条合并。progressTs 记的是"这台设备最后一次
+  // 整份上传/下载时云端给的时间"，靠它决定谁最新；1.5 秒合并连着做的好几题。
+  var progressBusy = false, progressTimer = null;
 
   var app = {
     state: null,
@@ -1514,8 +1517,10 @@
     }
     app.submitMsg = '正在提交…';
     render();
-    F.pushReport(reportSnapshot()).then(function () {
-      app.submitMsg = '已提交。家长在另一台设备上打开报告就能看到这一场。';
+    syncProgress('push').then(function (r) {
+      app.submitMsg = r && r.pushed
+        ? '已提交。另一台设备打开时会自动同步到这一份。'
+        : (r && r.busy ? '正在同步，稍等一下再看。' : '没提交上去。记录还在本机，下次会自动补。');
       render();
     }).catch(function (e) {
       app.submitMsg = '没提交上去（' + ((e && e.message) || '网络不通') + '）。记录还在本机，下次会自动补。';
@@ -1954,6 +1959,7 @@
     var out = E.applyResult(app.state, rec);
     app.state = out.state;
     saveState();
+    syncProgressSoon('push');
     app.results.push(rec);
     return true;
   }
@@ -2089,6 +2095,58 @@
   function pushReport() {
     if (!F || !F.on()) return;
     F.pushReport(reportSnapshot());
+  }
+
+  // 做题进度整份同步。mode='push'：本机刚做过题，把整份传上去；
+  // mode='pull'：打开 / 切回页面，云端有更新的整份就整个换掉本机。
+  // 不做逐条合并 —— 谁最新整份听谁的。连着做几题合并成一次上传。
+  function syncProgressSoon(mode) {
+    if (!F || !F.on() || progressBusy) return;
+    if (progressTimer) clearTimeout(progressTimer);
+    progressTimer = setTimeout(function () {
+      progressTimer = null;
+      syncProgress(mode || 'push');
+    }, 1500);
+  }
+
+  function syncProgress(mode) {
+    if (!F || !F.on()) return Promise.resolve({ pushed: false, error: true });
+    if (progressBusy) return Promise.resolve({ pushed: false, busy: true });
+    progressBusy = true;
+    var s = F.sync();
+    function done(r) { progressBusy = false; return r; }
+    if (mode === 'pull') {
+      return F.pullReports().then(function (list) {
+        var latest = null;
+        (list || []).forEach(function (r) {
+          if (!r || !r.snapshot || r.dev === s.dev) return;
+          if (!latest || (r.ts || 0) > (latest.ts || 0)) latest = r;
+        });
+        var mine = s.progressTs || 0;
+        if (latest && (latest.ts || 0) > mine) {
+          var snap = latest.snapshot;
+          // 家长设备上没有孩子的完整历史（它只收待批作业），拿它整份覆盖会丢记录。
+          // 所以"更新"还得不少于本机才认；仍然是整份覆盖，不逐条合并。
+          var localLen = (app.state.history || []).length;
+          var cloudLen = (snap.history || []).length;
+          if (snap.stats && typeof snap.stats === 'object' && cloudLen >= localLen) {
+            app.state.stats = snap.stats;
+            app.state.history = Array.isArray(snap.history) ? snap.history : [];
+            if (Array.isArray(snap.sessions)) app.state.sessions = snap.sessions;
+            s.progressTs = latest.ts;
+            saveState();
+            if (app.view === 'home' || app.view === 'parent' || app.view === 'records') render();
+            return { applied: true, ts: s.progressTs };
+          }
+        }
+        return { applied: false };
+      }).catch(function () { return { applied: false, error: true }; }).then(done);
+    }
+    return F.pushReport(reportSnapshot()).then(function (r) {
+      if (r && typeof r.ts === 'number') s.progressTs = r.ts;
+      saveState();
+      return { pushed: true, ts: s.progressTs };
+    }).catch(function () { return { pushed: false, error: true }; }).then(done);
   }
 
   function refreshReports() {
@@ -2557,7 +2615,10 @@
       app.afterUnlock = '';
     }
     // 进首页顺手看一眼有没有家长的新留言（内部有 60 秒节流，失败静默）
-    if (app.view === 'home') pullNotesSoon();
+    if (app.view === 'home') {
+      pullNotesSoon();
+      syncProgressSoon('pull');
+    }
     var html = app.view === 'home' ? viewHome()
       : app.view === 'practice' ? viewPractice()
         : app.view === 'result' ? viewResult()
@@ -2741,6 +2802,7 @@
       app.cloudMsg = '';
       saveState();
       refreshReports();
+      syncProgress('pull');   // 新设备第一次填码：立刻把云端的整份进度拉下来
       return render();
     }
     if (act === 'sync-off') {
@@ -2904,16 +2966,23 @@
     // 不做定时器，也不轮询 —— 联网只发生在"进报告页 / 切回来 / 自己点刷新"这几个时刻。
     if (typeof document.addEventListener === 'function') {
       document.addEventListener('visibilitychange', function () {
-        if (document.visibilityState === 'visible' && app.view === 'parent') refreshReports();
+        if (document.visibilityState === 'visible') {
+          if (app.view === 'parent') refreshReports();
+          syncProgress('pull');
+        }
       });
     }
 
     render();
+    syncProgress('pull');   // 打开页面就对齐一次；新设备第一次用靠这一下拿到进度
   }
 
   // 给测试挂的钩子：浏览器里它就是个没人理的对象，不影响任何行为
   if (typeof window !== 'undefined') {
-    window.__mc = { app: app, reportSnapshot: reportSnapshot, pushReport: pushReport };
+    window.__mc = {
+      app: app, reportSnapshot: reportSnapshot, pushReport: pushReport,
+      syncProgress: syncProgress, syncProgressSoon: syncProgressSoon
+    };
   }
 
   if (document.readyState === 'loading') {

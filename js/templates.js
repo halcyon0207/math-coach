@@ -19,12 +19,12 @@
  */
 (function (root, factory) {
   var deps = typeof module !== 'undefined' && module.exports
-    ? { Knowledge: require('./knowledge.js') }
-    : { Knowledge: root.Knowledge };
-  var mod = factory(deps.Knowledge);
+    ? { Knowledge: require('./knowledge.js'), Extend: require('./extend.js') }
+    : { Knowledge: root.Knowledge, Extend: root.Extend };
+  var mod = factory(deps.Knowledge, deps.Extend);
   if (typeof module !== 'undefined' && module.exports) module.exports = mod;
   else root.Templates = mod;
-})(typeof self !== 'undefined' ? self : this, function (Knowledge) {
+})(typeof self !== 'undefined' ? self : this, function (Knowledge, Extend) {
   'use strict';
 
   /* ============================ 错因标签 ============================ */
@@ -6613,6 +6613,15 @@
       }
     }
   ];
+
+  // ---- 期末补强包：把 extend.js 里的模板并进来 ----
+  // install() 拿到本文件的 pickInt / shuffle，生成的数据结构和原生模板完全一致，
+  // 所以组卷、错因归因、报告那条链路一个字都不用改。
+  if (Extend) {
+    var addon = Extend.install({ pickInt: pickInt, shuffle: shuffle });
+    Object.keys(addon.ERROR_TAGS).forEach(function (t) { ERROR_TAGS[t] = addon.ERROR_TAGS[t]; });
+    Array.prototype.push.apply(SPECS, addon.SPECS);
+  }
 
   var TEMPLATES = SPECS.map(function (s) {
     var t = s.family(s);

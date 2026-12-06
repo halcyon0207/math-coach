@@ -457,6 +457,17 @@
     }
   ];
 
+  // ---- 期末补强包：试卷暴露的缺口，见 js/extend.js ----
+  // 单独成文件是为了和中途补的题分开：以后试卷再变，能整批替换而不动这份主表。
+  // 传空 tools 即可 —— 这里只要 METHODS / KNOWLEDGE，模板生成那部分用不到工具函数。
+  var _Ext = (typeof module !== 'undefined' && module.exports)
+    ? require('./extend.js')
+    : (typeof self !== 'undefined' ? self.Extend : null);
+  if (_Ext) {
+    Object.keys(_Ext.METHODS).forEach(function (m) { METHODS[m] = _Ext.METHODS[m]; });
+    KNOWLEDGE.push.apply(KNOWLEDGE, _Ext.KNOWLEDGE);
+  }
+
   var byId = {};
   KNOWLEDGE.forEach(function (k) { byId[k.id] = k; });
 
