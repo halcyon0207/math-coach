@@ -172,6 +172,21 @@
     // ---- 第七单元：一格代表几 ----
     CELL_TOO_SMALL: { label: '一格代表得太少，格子不够画', advice: '条形统计图一般只有十来格。一格代表太少，最大的那个数就会超出纸外 —— 先看最大的数，再定一格代表几。' },
     CELL_TOO_MANY: { label: '一格代表得太多，小数目看不出来', advice: '一格代表太多，小一点的数就只剩半格、甚至看不出来。让最小的数至少能占上一两格。' },
+    // ---- 第一单元：万以上数的读法（课本 P4，教案《万以上数的读法》）----
+    // 教案点名的三条易错，正好各占一个标签：
+    //   "跨级连续 0 容易多读"、"每级末尾 0 不读"、"中间连续 0 只读一个零"。
+    // 读法题没法让孩子"输入一串汉字"再判对错，所以做成选择题：
+    // 给一个数，问"读作哪句对"，干扰项就是这三种经典读错法。
+    READ_TAIL_ZERO: { label: '把每级末尾的 0 读出来了', advice: '每级末尾的 0 不读。先分级，看清楚哪些 0 在某一级的末尾，这些 0 一个都不读。' },
+    READ_MID_ZERO_MANY: { label: '中间的连续 0 读多了', advice: '中间的 0，不管连续几个，都只读一个"零"。不是有几个 0 就读几个零。' },
+    READ_MISS_ZERO: { label: '该读的零漏掉了', advice: '中间的 0（不在每级末尾）要读出来，一个或连续几个都读一个"零"，但不能一个都不读。' },
+    READ_LEVEL_MISS: { label: '读完一级漏加"万"或"亿"', advice: '亿级读完加"亿"，万级读完加"万"。哪一级读完了，就要把这一级的单位名带上。' },
+    // ---- 综合与实践：生活中的编码（课本 P25，教案《生活中的编码》）----
+    // 教案点名的两条："分不清身份证各分段数字的功能"、"区分性别码反应慢"。
+    // 只做"读码"这一块（能判分），"自主设计编码"没法判分不做。
+    CODE_SEG_WRONG: { label: '把身份证某一段数字的含义记串了', advice: '前 6 位地址码，7~14 位出生日期，15~17 位顺序码（第 17 位单男双女），第 18 位校验码。' },
+    CODE_SEX_REVERSE: { label: '性别码的单双数读反了', advice: '看第 17 位：单数是男，双数是女。先定位到第 17 位，再看它是单还是双。' },
+    CODE_DATE_OFF: { label: '出生日期那一段看错了位', advice: '第 7~14 位是出生日期，从第 7 位起数 8 个数字，四位年份、两位月份、两位日期。' },
     OTHER: { label: '再算一遍试试', advice: '' }
   };
 
@@ -1783,6 +1798,11 @@
       gen: function (rng) {
         var a = spec.long(rng);
         var b = spec.wide(rng);
+        // 长和宽撞在一起时**再抽一次**：题干写的是"长方形"，长宽相等它就是正方形了，
+        // 孩子会愣一下（"这不是正方形吗？"），而这一愣正好卡在本来最该拿分的口算题上。
+        // 抽了还是撞（两个范围都只有一个数）就认了 —— 那种情况下题面本身没有第二种读法。
+        var guard = 0;
+        while (a === b && guard < 20) { b = spec.wide(rng); guard++; }
         var area = a * b;
         var perimeter = (a + b) * 2;
         var ask = spec.ask;   // 'area' | 'side'
@@ -4025,6 +4045,341 @@
     };
   }
 
+  /* ============================ 读法工具 ============================
+   * 把数字转成中文读法（"读作 XXX"），只用于万以上数读法的选择题。
+   * 规则对齐教案《万以上数的读法》：
+   *   先分级（每四位一级，亿级/万级/个级），从高位读起；
+   *   亿级读完加"亿"，万级读完加"万"，个级不加；
+   *   每级末尾的 0 不读；中间的 0（单个或连续多个）只读一个"零"。
+   * 只支持到亿级（< 10^12），四年级上册的读法题最多考到亿级。
+   */
+  var CN_DIGIT = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+  var CN_SMALL = ['', '十', '百', '千'];
+
+  // 读一个四位以内的数（0~9999），返回中文，不带"万/亿"。
+  // 内部处理：这一级自己的末尾 0 不读，中间连续 0 只读一个"零"。
+  function readFour(s) {
+    var n = parseInt(s, 10);
+    if (n === 0) return '';
+    var out = '';
+    var len = s.length;
+    var needZero = false;
+    for (var i = 0; i < len; i++) {
+      var d = parseInt(s[i], 10);
+      var pos = len - 1 - i;
+      if (d === 0) {
+        // 看后面还有没有非零数字，有的话这个 0 要读（记一个待读的零）
+        var tail = s.slice(i + 1);
+        var hasNonZero = /[1-9]/.test(tail);
+        if (hasNonZero) needZero = true;
+      } else {
+        if (needZero) { out += '零'; needZero = false; }
+        // 中文读数："一十"要读成"十"（开头的一省略），但"十一"、"一百"里的"一"要保留。
+        // 只省略"十"位上的"一"（即 pos===1 且 d===1，且这是该级的最高位）。
+        if (d === 1 && pos === 1 && out === '') {
+          out += CN_SMALL[pos];
+        } else {
+          out += CN_DIGIT[d] + CN_SMALL[pos];
+        }
+      }
+    }
+    return out;
+  }
+
+  function numberToChinese(n) {
+    var s = String(n);
+    var groups = [];
+    for (var i = s.length; i > 0; i -= 4) {
+      groups.unshift(s.slice(Math.max(0, i - 4), i));
+    }
+    // groups 从高位到低位；unitNames 按"个级/万级/亿级"排，索引从低位算
+    var unitNames = ['', '万', '亿'];
+    var out = '';
+    var skippedZeroGroup = false; // 前面是否跳过了全 0 的一级
+    for (var g = 0; g < groups.length; g++) {
+      var gstr = groups[g];
+      var gval = parseInt(gstr, 10);
+      var unitIdx = groups.length - 1 - g; // 0=个级 1=万级 2=亿级
+      var unitName = unitNames[unitIdx] || '';
+      if (gval === 0) {
+        // 这一级全 0：不读，但要记住"跳过了"，等下一级非零时补一个零
+        // （只有当 out 已经有内容，即前面有更高的非零级时，才需要补零）
+        if (out !== '') skippedZeroGroup = true;
+        continue;
+      }
+      var part = readFour(gstr);
+      // 跨级补零：前面跳过了全 0 的一级，且本级读法不是以"零"开头
+      if (skippedZeroGroup && out !== '' && part.charAt(0) !== '零') {
+        out += '零';
+      }
+      out += part + unitName;
+      skippedZeroGroup = false;
+    }
+    return out;
+  }
+
+  // ---- 第一单元 C：万以上数的读法（课本 P4，选择题型）----
+  // 读法题没法让孩子输入汉字答案，做成"读作哪句对"的选择题。
+  // 干扰项用经典读错法（见 READ_* 错因标签）。
+  function familyReadNumber(spec) {
+    return {
+      id: spec.id, kp: spec.kp, difficulty: spec.difficulty,
+      shape: spec.shape, method: spec.method,
+      gen: function (rng) {
+        var n = spec.makeNumber(rng);
+        var right = numberToChinese(n);
+
+        // 干扰项从"读错法"里造。每种错法都是"改正确读法里的一处"，
+        // 保证选项只在那一处错，孩子选错就能归到对应错因。
+        var wrongs = [];
+
+        // 错法 1：中间连续 0 读多了 —— 把正确读法里的一个"零"变成"零零"（或额外塞零）。
+        // 只有当正确读法里本来就含"零"时才有意义，否则跳过。
+        var midZeroWrong = right.indexOf('零') >= 0 ? right.replace('零', '零零') : null;
+        if (midZeroWrong) {
+          wrongs.push({ label: midZeroWrong, tag: 'READ_MID_ZERO_MANY' });
+        }
+
+        // 错法 2：读完一级漏加"万"或"亿"。
+        var levelWrong = null;
+        if (right.indexOf('亿') > 0) {
+          levelWrong = right.replace('亿', '');
+        } else if (right.indexOf('万') > 0) {
+          levelWrong = right.replace('万', '');
+        }
+        if (levelWrong && levelWrong !== right) {
+          wrongs.push({ label: levelWrong, tag: 'READ_LEVEL_MISS' });
+        }
+
+        // 错法 3：每级末尾的 0 读出来了 —— 在某级末尾补一个"零"。
+        // 具体做法：找到"万"或"亿"后面紧跟着数字的位置，前面不该读零却读出来。
+        // 简化：在正确读法里，若某处"万/亿"前面没有"零"，则在其后插一个"零"，
+        // 模拟"把万级末尾的 0 读出来"。这里用更稳的做法：直接对 n 的某级末尾 0 造假。
+        var tailZeroWrong = makeReadTailZeroWrong(n, right);
+        if (tailZeroWrong && tailZeroWrong !== right) {
+          wrongs.push({ label: tailZeroWrong, tag: 'READ_TAIL_ZERO' });
+        }
+
+        // 去重，最多取 2 个干扰项（宁缺毋滥）
+        var seen = {}, pickWrongs = [];
+        wrongs.forEach(function (w) {
+          if (!w || seen[w.label] || w.label === right) return;
+          seen[w.label] = 1;
+          pickWrongs.push(w);
+        });
+        pickWrongs = shuffle(rng, pickWrongs).slice(0, 2);
+
+        // 组装选项：正确 + 干扰
+        var opts = [{ value: 1, label: right, tag: null }];
+        pickWrongs.forEach(function (w, i) {
+          opts.push({ value: i + 2, label: w.label, tag: w.tag });
+        });
+
+        return {
+          stem: n + ' 读作下面哪一句？',
+          steps: [
+            {
+              id: 'group', tier: 1, type: 'choice',
+              prompt: '读数之前，第一步该做什么？',
+              answer: 1,
+              options: shuffle(rng, [
+                { value: 1, label: '先分级（每四位一级）', tag: null },
+                { value: 2, label: '从最左边一位直接读', tag: 'READ_LEVEL_MISS' },
+                { value: 3, label: '从个位往左读', tag: 'READ_LEVEL_MISS' }
+              ]),
+              hint: '万以上的数要先分级，才能看清 0 在哪一级。',
+              teach: ['读数先分级，从右边起每四位分一级。']
+            },
+            {
+              id: 'read', tier: 0, type: 'choice',
+              prompt: n + ' 读作（　　）',
+              answer: 1,
+              options: shuffle(rng, opts),
+              hint: '从高位读起，每级末尾的 0 不读，中间的 0 只读一个"零"。',
+              teach: [
+                '① 先分级：' + formatGroups(n),
+                '② 从高位读起，亿级读完加"亿"，万级读完加"万"',
+                '③ 每级末尾的 0 不读，中间连续 0 只读一个"零"',
+                '④ 所以 ' + n + ' 读作：' + right
+              ]
+            }
+          ],
+          facts: { kind: 'read-number', n: n, right: right, expect: 1 }
+        };
+      }
+    };
+  }
+
+  // 造"把每级末尾的 0 读出来"这个错法。
+  // 规则：在某一级末尾、且该级不是最高级的情况下，该级读作应该"多读一个零"。
+  // 更简单可靠的做法：找正确读法里"万"或"亿"字，如果它前面的部分本身不含"零"，
+  // 就在"万/亿"字后面（也就是下一级开始处）塞一个"零"，模拟"把这一级末尾的 0 读出来"。
+  function makeReadTailZeroWrong(n, right) {
+    // 直接在数字上做：看某级末尾是否有 0（该级值能被 10 整除且不为 0），
+    // 有的话，正确读法里那一位是不读的，我们造一个"读出来了"的版本。
+    var s = String(n);
+    var groups = [];
+    for (var i = s.length; i > 0; i -= 4) groups.unshift(s.slice(Math.max(0, i - 4), i));
+    // 找第一个"末尾有 0 且非 0"的级（从低位找，最自然的读错点是万级或个级末尾）
+    for (var g = groups.length - 1; g >= 0; g--) {
+      var gstr = groups[g];
+      var gval = parseInt(gstr, 10);
+      if (gval !== 0 && gval % 10 === 0 && gstr.length >= 2) {
+        // 这一级末尾是 0，正确读法里这个 0 不读。造一个"读出来"的版本：
+        // 在该级读法末尾追加"零"。
+        var unitIdx = groups.length - 1 - g;
+        var unitName = ['', '万', '亿'][unitIdx] || '';
+        var part = readFour(gstr); // 末尾 0 已被省略
+        var wrongPart = part + '零'; // 把末尾的 0 读出来
+        // 重建整个读法
+        var out = '';
+        for (var g2 = 0; g2 < groups.length; g2++) {
+          var g2str = groups[g2];
+          var g2val = parseInt(g2str, 10);
+          var u2 = ['', '万', '亿'][groups.length - 1 - g2] || '';
+          if (g2val === 0) continue;
+          var p2 = (g2 === g) ? wrongPart : readFour(g2str);
+          out += p2 + u2;
+        }
+        return out;
+      }
+    }
+    return null;
+  }
+
+  // 把数字按四位一级用空格/分隔符展示，用于 teach 提示
+  function formatGroups(n) {
+    var s = String(n);
+    var groups = [];
+    for (var i = s.length; i > 0; i -= 4) groups.unshift(s.slice(Math.max(0, i - 4), i));
+    return groups.join(' ');
+  }
+
+  // 数一个数"读作"时一共要读几个"零"。
+  // 规则：中间的 0（单个或连续多个）每处读一个"零"，每级末尾的 0 不读。
+  // 用 numberToChinese 的结果数"零"字的个数最省事，也最不容易错。
+  function countReadZeros(n) {
+    var zh = numberToChinese(n);
+    var cnt = 0;
+    for (var i = 0; i < zh.length; i++) {
+      if (zh[i] === '零') cnt++;
+    }
+    return cnt;
+  }
+
+  // ---- 第一单元 D：读法里的"读几个零"（原题试卷反复考的辨析）----
+  // 不给"读作"全文，只问"读作要读几个零"。这比"选读法"更难一步：
+  // 孩子得自己在脑子里读完整个数、数出零的个数，而不是在选项里认出来。
+  function familyReadZeroCount(spec) {
+    return {
+      id: spec.id, kp: spec.kp, difficulty: spec.difficulty,
+      shape: spec.shape, method: spec.method,
+      gen: function (rng) {
+        var n = spec.makeNumber(rng);
+        var right = countReadZeros(n);
+        // 干扰项：多一个零（把某处中间 0 读多）、少一个零（漏读一处）
+        var opts = [
+          { value: right, label: right + ' 个', tag: null },
+          { value: right + 1, label: (right + 1) + ' 个', tag: 'READ_MID_ZERO_MANY' },
+          { value: Math.max(0, right - 1), label: Math.max(0, right - 1) + ' 个', tag: 'READ_MISS_ZERO' }
+        ];
+        // 去重（right 可能为 0，right-1 会是 0 重复）
+        var seen = {}, clean = [];
+        opts.forEach(function (o) {
+          if (seen[o.value]) return;
+          seen[o.value] = 1;
+          clean.push(o);
+        });
+        return {
+          stem: n + ' 读作的时候，一共要读几个"零"？',
+          steps: [
+            {
+              id: 'group', tier: 1, type: 'choice',
+              prompt: '读数之前先做什么？',
+              answer: 1,
+              options: shuffle(rng, [
+                { value: 1, label: '先分级（每四位一级）', tag: null },
+                { value: 2, label: '直接从最左边一位读', tag: 'READ_LEVEL_MISS' },
+                { value: 3, label: '从个位往左读', tag: 'READ_LEVEL_MISS' }
+              ]),
+              hint: '万以上的数要先分级，才能看清哪些 0 在末尾、哪些在中间。',
+              teach: ['读数先分级，从右边起每四位分一级。']
+            },
+            {
+              id: 'count', tier: 0, type: 'choice',
+              prompt: n + ' 读作时一共读几个"零"？',
+              answer: right,
+              options: shuffle(rng, clean),
+              hint: '先在心里把这个数读完，再数出现了几次"零"。',
+              teach: [
+                '① ' + n + ' 分级：' + formatGroups(n),
+                '② 读作：' + numberToChinese(n),
+                '③ 里面一共读了 ' + right + ' 个"零"'
+              ]
+            }
+          ],
+          facts: { kind: 'read-zero-count', n: n, right: right, expect: right }
+        };
+      }
+    };
+  }
+
+  // ---- 综合与实践：身份证编码读码（课本 P25，选择题型）----
+  // 只做"读码"（能判分），不做"自主设计编码"（没法判分）。
+  // 三类问法各对应一种读错：第 17 位判性别、7~14 位判生日、前 6 位判地址。
+  function familyIdCard(spec) {
+    return {
+      id: spec.id, kp: spec.kp, difficulty: spec.difficulty,
+      shape: spec.shape, method: spec.method,
+      gen: function (rng) {
+        // 生成一个合法结构的 18 位身份证号（前 6 地址、中间 8 生日、15~17 顺序、18 校验）
+        var addr = pickInt(rng, 110000, 659999);          // 6 位地址码（随便一个六位数即可，真实省市区码从 11~65 开头）
+        var year = pickInt(rng, 1980, 2015);
+        var month = pickInt(rng, 1, 12);
+        var monthStr = (month < 10 ? '0' : '') + month;
+        var day = pickInt(rng, 1, 28);
+        var dayStr = (day < 10 ? '0' : '') + day;
+        var seq = pickInt(rng, 0, 999);                   // 15~17 位，共 3 位
+        var seqStr = ('00' + seq).slice(-3);
+        var check = pickInt(rng, 0, 9);                   // 校验码（这里只做示意，不严格按模 11 算）
+        var id = '' + addr + year + monthStr + dayStr + seqStr + check;
+
+        // 第 17 位（seqStr 的第 3 位）判性别
+        var sexDigit = parseInt(seqStr.charAt(2), 10);
+        var isMale = sexDigit % 2 === 1;
+
+        var q = spec.ask(rng, { id: id, year: year, month: month, day: day, addr: addr, isMale: isMale, sexDigit: sexDigit });
+
+        return {
+          stem: spec.stem.replace('{id}', id),
+          steps: [
+            {
+              id: 'seg', tier: 1, type: 'choice',
+              prompt: '身份证 18 位数字，一共分成几段？',
+              answer: 4,
+              options: shuffle(rng, [
+                { value: 4, label: '4 段', tag: null },
+                { value: 3, label: '3 段', tag: 'CODE_SEG_WRONG' },
+                { value: 2, label: '2 段', tag: 'CODE_SEG_WRONG' }
+              ]),
+              hint: '前 6 位地址、7~14 位生日、15~17 位顺序码、第 18 位校验码，正好四段。',
+              teach: ['身份证分四段：地址码、出生日期码、顺序码、校验码。']
+            },
+            {
+              id: 'ask', tier: 0, type: 'choice',
+              prompt: q.prompt,
+              answer: q.answer,
+              options: shuffle(rng, q.options),
+              hint: q.hint,
+              teach: q.teach
+            }
+          ],
+          facts: { kind: 'id-card', id: id, expect: q.answer, askType: spec.askType }
+        };
+      }
+    };
+  }
+
   // ---- 第一单元 B：改写写法辨析（48 万 / 480 万 / ≈ 48 万）----
   function familyRewritePick(spec) {
     return {
@@ -5316,6 +5671,61 @@
       aDigits: 3
     },
 
+    // ---- 01-03 万以上数的读法（课本 P4，选择题型）----
+    // 生成"含 0 的万以上数"，让读法的关键（0 读不读）成为考点。
+    // 三档从易到难：万级（8 位以内）→ 亿级（9 位以上）→ 含多个 0 的难数。
+    {
+      family: familyReadNumber, id: 'T-0103-A', kp: 'M4A-01-03', difficulty: 0.42,
+      shape: '万级数的读法（含 0）', method: 'M-READ-NUMBER',
+      makeNumber: function (rng) {
+        // 六位到八位，中间或末尾带 0
+        var core = pickInt(rng, 100, 999);
+        var tail = pickInt(rng, 0, 999); // 可能带 0
+        var n = core * 1000 + (tail % 1000);
+        // 保证至少含一个 0
+        if (String(n).indexOf('0') < 0) n = core * 1000 + 50;
+        return n;
+      }
+    },
+    {
+      family: familyReadNumber, id: 'T-0103-B', kp: 'M4A-01-03', difficulty: 0.55,
+      shape: '亿级数的读法（含 0）', method: 'M-READ-NUMBER',
+      makeNumber: function (rng) {
+        var core = pickInt(rng, 10, 99);           // 亿级
+        var mid = pickInt(rng, 0, 9999);           // 万级（可能带 0）
+        var tail = pickInt(rng, 0, 9999);          // 个级
+        var n = core * 100000000 + mid * 10000 + tail;
+        if (String(n).indexOf('0') < 0) n = core * 100000000 + 50000 + tail;
+        return n;
+      }
+    },
+    {
+      family: familyReadNumber, id: 'T-0103-C', kp: 'M4A-01-03', difficulty: 0.66,
+      shape: '多个连续 0 的读法（跨级 0）', method: 'M-READ-NUMBER',
+      makeNumber: function (rng) {
+        // 刻意造"跨级连续 0"，这是教案点名的最大易错点
+        var core = pickInt(rng, 1, 9) * 100000000;   // 亿级，只有一位
+        var tail = pickInt(rng, 1000, 9999);         // 个级非零，中间万级全 0
+        return core + tail;                          // 如 300005678 -> 三亿零五千...
+      }
+    },
+    {
+      family: familyReadZeroCount, id: 'T-0103-D', kp: 'M4A-01-03', difficulty: 0.60,
+      shape: '读作要读几个零', method: 'M-READ-NUMBER',
+      makeNumber: function (rng) {
+        // 必须造出"至少读一个零"的数，否则答案会是 0（不是正整数，且干扰项会乱）。
+        // 做法：万级是一个"末尾/中间带 0"的数，个级非零，保证中间有零可读。
+        // 例：405 万 0000 + 6789 = 4056789 -> 四百零五万六千七百八十九（读 1 个零）。
+        var hi = pickInt(rng, 10, 99);
+        // 让万级中间带 0：十位是 0，个位非 0（如 40X 或 50X，X 非 0）
+        var midZero = hi * 10 + pickInt(rng, 1, 9); // 如 405 -> 万级是 0405? 不对
+        // 更直接：构造"万级 = 几百零几"或"几百零几万"。
+        var w = pickInt(rng, 1, 9) * 100 + pickInt(rng, 1, 9); // 如 405，中间十位是 0
+        var tail = pickInt(rng, 1000, 9999);                    // 个级非零
+        return w * 10000 + tail;                                // 4056789
+      }
+    },
+
     // ---- 01-05 改写（以万、亿为单位）----
     {
       family: familyRewrite, id: 'T-0105-A', kp: 'M4A-01-05', difficulty: 0.35,
@@ -6089,6 +6499,118 @@
     {
       family: familyAngleCompose, id: 'T-0202-G', kp: 'M4A-02-02', difficulty: 0.58,
       shape: '几个直角拼起来是什么角', method: 'M-ANGLE-TYPE'
+    },
+
+    // ---- 综合与实践 身份证编码读码（课本 P25）----
+    // 三种问法对应三种读错：判性别（第 17 位）、读生日（7~14 位）、读地址（前 6 位）。
+    // ask 返回 { prompt, answer, options, hint, teach }。
+    {
+      family: familyIdCard, id: 'T-0801-A', kp: 'M4A-08-01', difficulty: 0.42,
+      shape: '看第 17 位判性别', method: 'M-ID-CODE',
+      askType: 'sex',
+      stem: '这张身份证号码是 {id}，这个人是什么性别？',
+      ask: function (rng, c) {
+        var rightSex = c.isMale ? '男' : '女';
+        var wrongSex = c.isMale ? '女' : '男';
+        return {
+          prompt: '身份证号码 ' + c.id + '，第 17 位是 ' + c.sexDigit + '，这个人的性别是？',
+          answer: 1,
+          options: [
+            { value: 1, label: rightSex, tag: null },
+            { value: 2, label: wrongSex, tag: 'CODE_SEX_REVERSE' }
+          ],
+          hint: '看第 17 位：单数是男，双数是女。',
+          teach: ['第 17 位是 ' + c.sexDigit + '，是' + (c.isMale ? '单数' : '双数') + '，所以是' + rightSex + '。']
+        };
+      }
+    },
+    {
+      family: familyIdCard, id: 'T-0801-B', kp: 'M4A-08-01', difficulty: 0.50,
+      shape: '读出生日期', method: 'M-ID-CODE',
+      askType: 'birth',
+      stem: '这张身份证号码是 {id}，这个人的出生日期是？',
+      ask: function (rng, c) {
+        var rightDate = c.year + '年' + c.month + '月' + c.day + '日';
+        // 错法：年份看错（比如把前两位当成 19xx）或月份日期错位
+        var wrongDate1 = (c.year - 10) + '年' + c.month + '月' + c.day + '日';
+        var wrongDate2 = c.year + '年' + (c.day) + '月' + (c.month) + '日';
+        return {
+          prompt: '身份证号码 ' + c.id + '，这个人的出生日期是？',
+          answer: 1,
+          options: [
+            { value: 1, label: rightDate, tag: null },
+            { value: 2, label: wrongDate1, tag: 'CODE_DATE_OFF' },
+            { value: 3, label: wrongDate2, tag: 'CODE_SEG_WRONG' }
+          ],
+          hint: '第 7~14 位是出生日期：四位年份、两位月份、两位日期。',
+          teach: ['从第 7 位起数 8 个数字：' + c.year + c.month + c.day + '，读作 ' + rightDate + '。']
+        };
+      }
+    },
+    {
+      family: familyIdCard, id: 'T-0801-C', kp: 'M4A-08-01', difficulty: 0.55,
+      shape: '读前 6 位地址码', method: 'M-ID-CODE',
+      askType: 'addr',
+      stem: '这张身份证号码是 {id}，前 6 位数字表示什么？',
+      ask: function (rng, c) {
+        return {
+          prompt: '身份证号码 ' + c.id + '，前 6 位（' + c.addr + '）表示什么信息？',
+          answer: 1,
+          options: [
+            { value: 1, label: '户籍地址（省、市、区县）', tag: null },
+            { value: 2, label: '出生日期', tag: 'CODE_SEG_WRONG' },
+            { value: 3, label: '性别和顺序', tag: 'CODE_SEG_WRONG' }
+          ],
+          hint: '身份证 18 位分四段，前 6 位是地址码。',
+          teach: ['前 6 位是地址码，代表户籍所在的省、市、区县。']
+        };
+      }
+    },
+    {
+      family: familyIdCard, id: 'T-0801-D', kp: 'M4A-08-01', difficulty: 0.62,
+      shape: '综合读码：哪句说法对', method: 'M-ID-CODE',
+      askType: 'mixed',
+      stem: '这张身份证号码是 {id}，下面关于这个人的说法，哪句是对的？',
+      ask: function (rng, c) {
+        var rightSex = c.isMale ? '男' : '女';
+        var rightDate = c.year + '年' + c.month + '月' + c.day + '日';
+        // 正确说法：性别 + 出生日期都对
+        var right = '这个人是' + rightSex + '，出生于 ' + rightDate;
+        // 错法 1：性别判反
+        var wrong1 = '这个人是' + (c.isMale ? '女' : '男') + '，出生于 ' + rightDate;
+        // 错法 2：出生日期读错（年份 -10）
+        var wrong2 = '这个人是' + rightSex + '，出生于 ' + (c.year - 10) + '年' + c.month + '月' + c.day + '日';
+        return {
+          prompt: '身份证号码 ' + c.id + '，下面关于这个人的说法，哪句是对的？',
+          answer: 1,
+          options: [
+            { value: 1, label: right, tag: null },
+            { value: 2, label: wrong1, tag: 'CODE_SEX_REVERSE' },
+            { value: 3, label: wrong2, tag: 'CODE_DATE_OFF' }
+          ],
+          hint: '把四段分开读：前 6 位地址、7~14 位生日、第 17 位判性别。',
+          teach: ['第 17 位是 ' + c.sexDigit + '（' + (c.isMale ? '单数男' : '双数女') + '），出生日期是 ' + rightDate + '。']
+        };
+      }
+    },
+    {
+      family: familyIdCard, id: 'T-0801-E', kp: 'M4A-08-01', difficulty: 0.60,
+      shape: '第 15~17 位顺序码的含义', method: 'M-ID-CODE',
+      askType: 'seq',
+      stem: '这张身份证号码是 {id}，第 15~17 位（顺序码）里藏着什么信息？',
+      ask: function (rng, c) {
+        return {
+          prompt: '身份证号码 ' + c.id + '，第 15~17 位顺序码里，第 17 位代表什么？',
+          answer: 1,
+          options: [
+            { value: 1, label: '性别（单数男、双数女）', tag: null },
+            { value: 2, label: '出生月份', tag: 'CODE_SEG_WRONG' },
+            { value: 3, label: '所在区县', tag: 'CODE_SEG_WRONG' }
+          ],
+          hint: '第 15~17 位是顺序码，其中第 17 位单独代表性别。',
+          teach: ['第 17 位是顺序码里最关键的一位：单数代表男，双数代表女。']
+        };
+      }
     }
   ];
 
@@ -6113,6 +6635,9 @@
     byKp: function (kpId) { return byKp[kpId] || []; },
     forKnowledge: function (kpId) {
       return TEMPLATES.filter(function (t) { return t.kp === kpId; });
-    }
+    },
+    // 导出读法工具，供测试验证"读作"和"读几个零"不是拍出来的
+    _numberToChinese: numberToChinese,
+    _countReadZeros: countReadZeros
   };
 });

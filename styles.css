@@ -603,3 +603,52 @@ details.walk > summary { color: var(--primary); cursor: pointer; padding: 3px 0;
 /* "上次练：9月24日" / 单元按钮上的 9/24：练过没有、什么时候练的，
    孩子和家长都得看得见 —— 不然只能靠猜。 */
 .when { color: var(--muted); font-size: 12px; margin-left: 6px; white-space: nowrap; }
+
+/* ==================== 期末复习 · 综合卷 ==================== */
+/* 整卷 100 分的入口。三套卷各占一行：左边说清是哪一套、多少题多少分，
+   右边一个按钮。手机上会折成一列，按钮撑满。 */
+.card-exam { border-left: 3px solid var(--info); }
+.card-exam .card-title { color: var(--info); }
+.paper-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.paper-row:first-of-type { border-top: none; }
+.paper-main { flex: 1; min-width: 0; }
+.paper-name { font-size: 16px; font-weight: 700; color: var(--text); }
+.paper-sub { font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+.paper-meta { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.paper-done { font-size: 13px; color: var(--info); margin-top: 2px; font-weight: 600; }
+.paper-row .btn { flex: none; white-space: nowrap; }
+@media (max-width: 520px) {
+  .paper-row { flex-direction: column; align-items: stretch; }
+  .paper-row .btn { width: 100%; }
+}
+
+/* 卷头：正在做哪一套、哪一大题第几题、这道题几分。
+   真实卷子上就这三样，写在题目上面让孩子对得上位置。 */
+.exam-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 8px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: var(--info-bg);
+  color: var(--info);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.exam-paper { font-weight: 700; }
+.exam-sec { flex: 1; min-width: 0; }
+.exam-score {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--card);
+  font-weight: 700;
+}

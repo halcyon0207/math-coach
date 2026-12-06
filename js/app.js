@@ -13,6 +13,8 @@
   'use strict';
 
   var K = window.Knowledge, T = window.Templates, E = window.Engine, S = window.Store;
+  // 期末综合卷是独立的一层：它按卷面结构组题，不看掌握度（见 js/exam.js 开头）。
+  var X = window.Exam;
   // 哪天上学、哪天放假（含调休补班）。没引 holidays.js 时退回"周末算放假"，
   // 首页照常能用 —— 少认几个法定假日，好过整页打不开。
   var H = window.Holidays || {
@@ -169,7 +171,13 @@
       strokes: app.strokes,
       penOn: app.penOn,
       questionStartAt: app.questionStartAt,
-      questions: app.session.questions
+      questions: app.session.questions,
+      // 期末卷的身份要一起存：丢了 mode 和 paperId，做一半退出再回来会被当成
+      // 普通场次 —— 卷头没了、结果页也不算分、首页那张卡也认不出这是哪一套。
+      mode: app.session.mode || '',
+      paperId: app.session.paperId || '',
+      paperName: app.session.paperName || '',
+      totalScore: app.session.totalScore || 0
     };
     // 题目里可能带插图之类的数据，极端情况下会比较大。太大就不存草稿 ——
     // 宁可下次重新组一套题，也不能把本机存储顶爆（顶爆之后连练习记录都存不进去）。
@@ -210,7 +218,12 @@
       startedAt: d.startedAt || Date.now(),
       endedAt: null,
       questions: d.questions,
-      cursor: 0
+      cursor: 0,
+      // 期末卷的身份跟着草稿回来（见 saveDraft 里那条注释）
+      mode: d.mode || '',
+      paperId: d.paperId || '',
+      paperName: d.paperName || '',
+      totalScore: d.totalScore || 0
     };
     app.cursor = Math.min(Math.max(0, d.cursor || 0), d.questions.length - 1);
     app.stepStates = Array.isArray(d.stepStates) ? d.stepStates : [];
@@ -251,8 +264,10 @@
     var at = d.cursor || 0;
     if (at >= d.questions.length) return '';
     var done = (d.stepStates || []).filter(function (s) { return s && s.done; }).length;
+    // 期末卷的草稿要说清是哪一套 —— 38 题的大卷子做到一半，不能只写"上次还没做完"。
+    var title = d.mode === 'exam' && d.paperName ? ('上次还没做完 · ' + d.paperName) : '上次还没做完';
     return '<div class="card card-due">' +
-      '<h2 class="card-title">上次还没做完</h2>' +
+      '<h2 class="card-title">' + esc(title) + '</h2>' +
       '<p class="card-note">做到第 ' + (at + 1) + ' 题（共 ' + d.questions.length + ' 题），' +
       esc(fmtDay(d.ts)) + '，其中 ' + done + ' 题已经答过。接着做，答过的不重算。</p>' +
       '<div class="action-row">' +
@@ -472,6 +487,10 @@
 
       dueCard +
 
+      // 期末复习入口。放在「练哪个单元」和日常练习之后：它不是每天都要做的事，
+      // 是快期末了才拿出来的整卷，不该抢「今天的数学」的位置。
+      examCard() +
+
       '<div class="card card-cta">' +
       '<div class="cta-line">练 ' + count + ' 题，大约 ' + count + ' 分钟</div>' +
       '<div class="cta-sub">' + esc(lastLine) + '。本次范围：' + esc(unitName) + '，前两道是热身。</div>' +
@@ -512,6 +531,63 @@
       '</div>' +
 
       '<p class="footnote">不填家庭码时，数据只保存在这台设备上。</p>';
+  }
+
+  /* ============================== 视图：期末复习 ============================== */
+  // 期末综合卷：整卷 100 分，按真实试卷的五大题走。
+  // 和日常练习最大的区别是**不按你的掌握度挑题** —— 真实考试不会因为你某单元学得好就不考它。
+  function examCard() {
+    if (!X) return '';
+    var state = app.state;
+    var cards = X.PAPERS.map(function (p) {
+      var h = X.historyOf(state.sessions, p.id);
+      var done = h.count
+        ? '做过 ' + h.count + ' 次' + (h.best != null ? '，最好 ' + h.best + ' 分' : '') +
+          (h.lastAt ? '（' + fmtDayShort(h.lastAt) + '）' : '')
+        : '还没做过';
+      return '<div class="paper-row">' +
+        '<div class="paper-main">' +
+        '<div class="paper-name">' + esc(p.name) + '</div>' +
+        '<div class="paper-sub">' + esc(p.sub) + '</div>' +
+        '<div class="paper-meta">' + X.questionCountOf(p) + ' 题 · ' + X.totalScoreOf(p) + ' 分 · 建议 ' +
+        p.minutes + ' 分钟</div>' +
+        '<div class="paper-done">' + esc(done) + '</div>' +
+        '</div>' +
+        '<button class="btn btn-primary" data-act="start-exam" data-p="' + esc(p.id) + '">做这一套</button>' +
+        '</div>';
+    }).join('');
+
+    return '<div class="card card-exam">' +
+      '<h2 class="card-title">期末复习 · 综合卷</h2>' +
+      '<p class="card-note">按真实试卷的样子出：填空、判断、选择、计算、解决问题，' +
+      '全册每个单元都考到。做错的题会回到日常练习里，过几天再练一次。</p>' +
+      cards +
+      '<p class="card-note">卷子上不倒计时，也没有辅助步骤 —— 真实考试就是这样。' +
+      '哪一道卡住了可以点「我要提示」，提示不扣分；但看完提示才做出来的题，' +
+      '结果页会单独告诉你，方便回头再练一遍。</p>' +
+      '</div>';
+  }
+
+  function startExam(paperId) {
+    if (!X) return;
+    var p = X.paperById(paperId);
+    if (!p) return;
+    var seed = E.randomSeed();
+    var rng = E.mulberry32(seed);
+    app.session = X.buildExam(app.state, rng, paperId);
+    app.session.seed = seed;
+    app.session.tiersBefore = {};
+    app.session.questions.forEach(function (q) {
+      app.session.tiersBefore[q.kpId] = E.tierCeiling(app.state, q.kpId);
+    });
+    app.cursor = 0;
+    app.results = [];
+    app.summary = null;
+    app.submitMsg = '';
+    prepareQuestion();
+    app.view = 'practice';
+    saveDraft();
+    render();
   }
 
   /* ============================== 视图：进度地图 ============================== */
@@ -737,7 +813,14 @@
     var tierTip = (tier && tier.level > 1)
       ? '<span class="why-tier">这一档：' + esc(tier.tip) + '</span>' : '';
 
-    return '' +
+      // 期末卷上显示的是卷面位置（第几大题第几题、多少分），不是"为什么给你出这道题"——
+      // 那是日常练习才有的说法，考试卷上没有。
+      var isExam = app.session.mode === 'exam';
+      var whyLabel = isExam ? '卷面位置' : '为什么给你出这道题';
+      // 难度档徽章是日常练习的"我练到哪一档了"，卷子上不摆这个。
+      if (isExam) { tierChip = ''; tierTip = ''; }
+
+      return '' +
       '<div class="topbar">' +
       '<button class="btn-icon" data-act="quit" title="退出练习">✕</button>' +
       '<div class="dots">' + dots + '</div>' +
@@ -745,10 +828,15 @@
       '<span class="topbar-right">' + (app.cursor + 1) + '/' + total + '</span>' +
       '</div>' +
 
-      '<div class="why"><span class="why-k">为什么给你出这道题</span>' + esc(q.reason) + tierTip + '</div>' +
-      '<p class="card-note">' + esc(lastAt
+      (isExam
+        ? '<div class="exam-bar"><span class="exam-paper">' + esc(app.session.paperName || '期末综合卷') +
+          '</span><span class="exam-sec">' + esc(q.sectionName || '') + ' · 第 ' + (q.sectionNo || '') +
+          ' 题</span><span class="exam-score">' + (q.score || 1) + ' 分</span></div>'
+        : '') +
+      (isExam ? '' : '<div class="why"><span class="why-k">' + whyLabel + '</span>' + esc(q.reason) + tierTip + '</div>') +
+      (isExam ? '' : '<p class="card-note">' + esc(lastAt
         ? ('这块知识上次练过：' + fmtDay(lastAt))
-        : '这块知识这是第一次练') + '</p>' +
+        : '这块知识这是第一次练') + '</p>') +
       '<div class="card card-q">' +
       // 画布只盖"看题区"（题干和图），不盖下面的步骤 ——
       // 单栏内联之后作答控件也在题卡里，整张卡都铺上画布的话，
@@ -1287,20 +1375,46 @@
         '<p class="card-note">本周已经练了 ' + weekPracticeDays() + ' 天。</p>'
       : '';
 
+    // 期末卷：给卷面分数和各大题得分。真实考试家长看的就是这个，
+    // 只给"对 30/38"他没法跟"上次 82 分"比。
+    var examBlock = '';
+    if (app.session && app.session.mode === 'exam' && X) {
+      var sc = X.scoreOf(app.session, app.results);
+      var secRows = sc.bySection.map(function (sec) {
+        var full = sec.full || 1;
+        var pct = Math.round(sec.got / full * 100);
+        var cls = pct >= 90 ? 'lv-4' : pct >= 70 ? 'lv-3' : pct >= 50 ? 'lv-2' : 'lv-1';
+        return '<div class="kp-row">' +
+          '<div class="kp-head"><span class="kp-name">' + esc(sec.name) + '</span>' +
+          '<span class="kp-label">' + sec.got + ' / ' + sec.full + ' 分</span></div>' +
+          '<div class="bar"><i class="' + cls + '" style="width:' + pct + '%"></i></div>' +
+          '</div>';
+      }).join('');
+      examBlock = '<div class="card card-result">' +
+        '<div class="big-score">' + sc.got + '<span class="big-score-total">/' + sc.full + ' 分</span></div>' +
+        '<div class="score-note">' + esc(app.session.paperName || '期末综合卷') + '</div>' +
+        '<div class="score-sub">做对 ' + s.correct + ' / ' + s.total + ' 题' +
+        (s.hintUsed ? '，其中 ' + s.hintUsed + ' 道是看了提示或答案才做出来的' : '') + '</div>' +
+        '</div>' +
+        '<div class="card"><h2 class="card-title">各大题得分</h2>' + secRows + '</div>';
+    }
+
     return '' +
       '<div class="topbar">' +
       '<span class="topbar-right"></span>' +
-      '<span class="topbar-title">今天的结果</span>' +
+      '<span class="topbar-title">' + (examBlock ? '这一卷的结果' : '今天的结果') + '</span>' +
       '<span class="topbar-right"></span>' +
       '</div>' +
 
-      '<div class="card card-result">' +
+      examBlock +
+
+      (examBlock ? '' : '<div class="card card-result">' +
       '<div class="big-score">' + s.correct + '<span class="big-score-total">/' + s.total + '</span></div>' +
       '<div class="score-note">' + esc(headline) + '</div>' +
       '<div class="score-sub">' + (s.hintUsed
         ? '其中 ' + s.hintUsed + ' 道用了提示。用提示是好事，说明你在想办法。'
         : '这次一道都没用提示，很专注。') + '</div>' +
-      '</div>' +
+      '</div>') +
 
       (dailyLine || highlights
         ? '<div class="card">' +
@@ -1868,16 +1982,23 @@
     app.session.endedAt = Date.now();
     app.summary = E.summarize(app.state, app.session, app.results);
     app.state.sessions = app.state.sessions || [];
-    app.state.sessions.push({
+    var rec = {
       id: app.session.id,
       startedAt: app.session.startedAt,
       endedAt: app.session.endedAt,
       total: app.results.length,
       correct: app.results.filter(function (r) { return r.isCorrect; }).length,
-      // 这一场是怎么进来的（今天的数学 / 只练到期 / 正常一场）。
+      // 这一场是怎么进来的（今天的数学 / 只练到期 / 正常一场 / 期末卷）。
       // 首页"今天练过没有"、报告里"这周练了几天"都靠这个字段区分。
       mode: app.session.mode || ''
-    });
+    };
+    // 期末卷把卷号和卷面得分一起存下来：首页那三张卡要显示"最好 X 分"。
+    if (app.session.mode === 'exam' && X) {
+      rec.paperId = app.session.paperId;
+      rec.score = X.scoreOf(app.session, app.results).got;
+      rec.fullScore = app.session.totalScore;
+    }
+    app.state.sessions.push(rec);
     trimSessions();
     clearDraft();       // 这一场做完了，草稿不用留
     saveState();
@@ -1894,7 +2015,7 @@
     // 一道都没做就别记这一次"练习"，否则家长报告里会出现"练了 0 题"的记录
     if (hasResults) {
       app.state.sessions = app.state.sessions || [];
-      app.state.sessions.push({
+      var qrec = {
         id: app.session.id,
         startedAt: app.session.startedAt,
         endedAt: Date.now(),
@@ -1902,7 +2023,13 @@
         correct: app.results.filter(function (r) { return r.isCorrect; }).length,
         mode: app.session.mode || '',
         quit: true
-      });
+      };
+      if (app.session.mode === 'exam' && X) {
+        qrec.paperId = app.session.paperId;
+        qrec.score = X.scoreOf(app.session, app.results).got;
+        qrec.fullScore = app.session.totalScore;
+      }
+      app.state.sessions.push(qrec);
       trimSessions();
     }
     // 刚退出的这一题已经记过账了，草稿要推到下一题 ——
@@ -2623,6 +2750,7 @@
       saveState();
       return render();
     }
+    if (act === 'start-exam') { startExam(t.getAttribute('data-p')); return; }
     if (act === 'unit') {
       app.state.unit = t.getAttribute('data-u') || 'all';
       saveState();
