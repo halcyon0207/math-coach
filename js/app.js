@@ -547,39 +547,41 @@
   }
 
   /* ============================== 视图：复习重点专项 ============================== */
-  // 5 个高频易错点，一项一项单独练。和综合卷分开：综合卷考"整本书"，
-  // 这一块是"把一个易错点连着练透"——题只来自对应的知识点，不掺别的单元。
+  // 5 个高频易错点揉进每一套，共 6 套、难度逐套加深（见 js/topic.js）。
+  // 和综合卷分开：综合卷考"整本书"，这里练的是"复习重点这几类易错点"。
   function topicCard() {
     if (!TP) return '';
     var state = app.state;
-    var rows = TP.TOPICS.map(function (tp) {
-      var h = TP.historyOf(state.sessions, tp.id);
+    var rows = TP.PAPERS.map(function (p) {
+      var h = TP.historyOf(state.sessions, p.id);
       var done = h.count
-        ? '练过 ' + h.count + ' 次' + (h.lastTotal ? '，最近对 ' + h.lastCorrect + '/' + h.lastTotal : '') +
+        ? '做过 ' + h.count + ' 次' + (h.lastTotal ? '，最近对 ' + h.lastCorrect + '/' + h.lastTotal : '') +
           (h.lastAt ? '（' + fmtDayShort(h.lastAt) + '）' : '')
-        : '还没练过';
+        : '还没做过';
       return '<div class="paper-row">' +
         '<div class="paper-main">' +
-        '<div class="paper-name">' + esc(tp.name) + '</div>' +
-        '<div class="paper-sub">' + esc(tp.sub) + '</div>' +
-        '<div class="paper-meta">' + TP.questionCountOf(tp.id) + ' 题 · 这一项单独练</div>' +
+        '<div class="paper-name">' + esc(p.name) + '</div>' +
+        '<div class="paper-sub">' + esc(p.sub) + '</div>' +
+        '<div class="paper-meta">' + TP.questionCountOf(p.id) + ' 题 · 5 个易错点各 2 题</div>' +
         '<div class="paper-done">' + esc(done) + '</div>' +
         '</div>' +
-        '<button class="btn btn-primary" data-act="start-topic" data-t="' + esc(tp.id) + '">练这一项</button>' +
+        '<button class="btn btn-primary" data-act="start-topic" data-t="' + esc(p.id) + '">做这一套</button>' +
         '</div>';
     }).join('');
 
     return '<div class="card card-exam card-topic">' +
       '<h2 class="card-title">复习重点 · 专项练习</h2>' +
-      '<p class="card-note">按复习重点里最容易出错的地方分项练，一项 5 题左右，' +
-      '这一项的几种题型都会出到。做错的题照样回到日常练习里，过几天再练一次。</p>' +
+      '<p class="card-note">把复习重点里 5 个易错点揉进每一套：一套 ' +
+      TP.questionCountOf(TP.PAPERS[0].id) + ' 题，每个易错点 2 题。共 ' + TP.PAPERS.length +
+      ' 套，一套比一套难（基础 → 巩固 → 挑战 → 说理），同一套里不按先易后难排。' +
+      '做错的题照样回到日常练习里。</p>' +
       rows +
       '</div>';
   }
 
   function startTopic(topicId) {
     if (!TP) return;
-    var tp = TP.topicById(topicId);
+    var tp = TP.paperById(topicId);
     if (!tp) return;
     var seed = E.randomSeed();
     var rng = E.mulberry32(seed);
