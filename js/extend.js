@@ -14,7 +14,15 @@
  *   编码   —— 书架号
  *   角     —— 三角尺拼角反向
  *
+ * 第三批（对着《2026 秋西师版四上数学必背知识点汇总》的高频易错补的 5 组）：
+ *   数位与计数单位辨析（M4A-01-08）
+ *   组合图形面积：去掉一部分（M4A-06-07）
+ *   面积单位的正确使用、长宽单位不统一（M4A-06-08）
+ *   估算：估大还是估小（M4A-04-08）
+ *   质量单位与从小量推算大量（M4A-09-01，综合实践·节约一粒米）
+ *
  * 每条都带 tier 1 辅助步 + tier 0 核心步，干扰项挂真实错因标签。
+ * 题型不全是选择题：填空写数、判断对错、选择、解决问题都有。
  */
 (function (root, factory) {
   var mod = factory();
@@ -45,7 +53,22 @@
     VERTICAL_ALIGN: { label: '竖式数位没对齐', advice: '竖式里相同数位要对齐：个位对个位、十位对十位。错一位，整道题就错了。' },
     VERTICAL_CARRY: { label: '竖式进位/借位错了', advice: '哪一位满十要向前一位进 1（不够减要退 1 当 10），进完要记得加上。' },
     VERTICAL_ZERO: { label: '中间的 0 没参与运算', advice: '乘数中间有 0，这一位也要乘（0 乘任何数都得 0），不能跳过去。' },
-    CODE_SEG_WRONG2: { label: '编码某一段的含义记串了', advice: '编码要按段读：先看题目给的规则，第几位表示什么，一段一段对过去。' }
+    CODE_SEG_WRONG2: { label: '编码某一段的含义记串了', advice: '编码要按段读：先看题目给的规则，第几位表示什么，一段一段对过去。' },
+
+    // ---- 第三批：复习重点里的高频易错 ----
+    PLACE_UNIT_CONFUSE: { label: '数位和计数单位混了', advice: '“十万位”是数位（位置），“十万”是计数单位。说位置要带“位”字，说几个几不带“位”字。' },
+    DIGIT_VALUE_WRONG: { label: '这个数字表示几个几弄错了', advice: '先看它在哪一位：千万位表示几个千万，十万位表示几个十万，千位表示几个千。' },
+    PLACE_ORDER_WRONG: { label: '数位顺序记错了', advice: '从右往左数：个、十、百、千、万、十万、百万、千万、亿 —— 每四位一级。' },
+    COMBO_ADD_NOT_SUB: { label: '去掉的部分没减，反而加上了', advice: '求剩下多少，要用总面积减去去掉部分的面积，不能加。' },
+    COMBO_PART_WRONG: { label: '去掉那部分的面积算错了', advice: '先看清去掉的是什么图形、边长或长宽各是多少，单独算出它的面积，再从总面积里减。' },
+    AREA_UNIT_SQUARE_LOST: { label: '面积单位漏了“平方”', advice: '面积是“面”的大小，单位要写平方厘米、平方分米、平方米，不能写成厘米、分米、米。' },
+    AREA_LEN_MIX: { label: '长和宽的单位没统一', advice: '一个用分米、一个用厘米，先换成同一种单位再算面积。' },
+    EST_DIR_UP: { label: '该往大估却往小估了', advice: '要证明钱够，就把单价或数量往大估；往大估后仍不超过带的钱，实际一定够。' },
+    EST_JUDGE_WRONG: { label: '估的结果和带的钱比错了', advice: '往大估后算出的钱不超过带的钱，才能说一定够；超过了只能说不确定，不能直接说不够。' },
+    EST_DIR_LOW: { label: '估的方向搞反了', advice: '把单价往小估，算出来的钱只会比实际少，不能用来证明钱够。' },
+    MASS_RATE: { label: '质量单位进率记错了', advice: '1000 克 = 1 千克，1000 千克 = 1 吨。相邻质量单位的进率是 1000。' },
+    MASS_UNIT_MIX: { label: '克、千克、吨没统一就计算', advice: '先看清每个数后面的单位，统一成同一个单位再算或比。' },
+    SMALL_TO_BIG: { label: '从小量推算大量时倍数列错了', advice: '先算大量里有多少个“小份”，再乘每小份的数量。例如 10000 粒里有 100 个 100 粒。' }
   };
 
   // ---- 新增方法论 ----
@@ -99,6 +122,31 @@
       id: 'M-MAKEANGLE2', name: '凑一凑三角尺',
       tip: '一副三角尺有 30°、45°、60°、90°。能拼出的角是这几个数相加或相减的结果：15°、75°、105°、120°、135°、150°、180°。不是这些度数的就拼不出。',
       steps: ['写出四个角：30、45、60、90', '把两个角相加或相减，看能不能得到目标度数', '凑不出就是不能用一副三角尺画出']
+    },
+    'M-PLACE-UNIT': {
+      id: 'M-PLACE-UNIT', name: '数位带“位”，单位不带',
+      tip: '数位是位置（个位、十位……十万位），计数单位是数（一、十、百……十万）。“十万位”是数位，“十万”是计数单位；一个数字在哪一位，就表示有几个那样的计数单位。',
+      steps: ['先看数字在哪一位 —— 带“位”字的是数位', '再看它表示几个几 —— 不带“位”字的是计数单位', '从右往左数：个、十、百、千、万、十万、百万、千万、亿']
+    },
+    'M-COMBO-AREA': {
+      id: 'M-COMBO-AREA', name: '先看整块，再减去去掉的',
+      tip: '组合图形求剩余面积：剩余面积 = 总面积 − 去掉部分的面积。先看清大图形和去掉的小图形各是什么、各用哪条边。',
+      steps: ['看清整个大图形是什么，算出总面积', '看清去掉（或剪去）的部分是什么图形，算出它的面积', '用总面积减去去掉的面积，别加错了']
+    },
+    'M-AREA-UNIT': {
+      id: 'M-AREA-UNIT', name: '面积单位要带“平方”',
+      tip: '面积是面的大小，单位是平方厘米、平方分米、平方米；长度是线有多长，单位是厘米、分米、米。写面积答案别漏“平方”；长和宽单位不同要先统一。',
+      steps: ['先看清求的是周长（一圈）还是面积（一片）', '面积单位的“平方”不能丢', '长和宽单位不一样，先换成同一种单位再算']
+    },
+    'M-ESTIMATE-DIR': {
+      id: 'M-ESTIMATE-DIR', name: '先定估大还是估小',
+      tip: '判断“钱够不够”：把单价往大估，估出来的总钱数不超过带的钱，实际一定够；往小估只能说明至少花这么多，不能证明够。',
+      steps: ['先想清楚要证明“够”', '要证明“够”，把每份价钱或数量往大估', '估完和带的钱比：估大了都不超过，就一定够']
+    },
+    'M-MASS': {
+      id: 'M-MASS', name: '先统一单位，再乘份数',
+      tip: '质量单位：1000 克 = 1 千克，1000 千克 = 1 吨。从小量推算大量：先算大量里有多少个小份，再乘每小份的数量。',
+      steps: ['看清每个数后面的质量单位', '先统一单位：1000 克 = 1 千克，1000 千克 = 1 吨', '从小量推大量：先算有几个小份，再乘每份的数量']
     }
   };
 
@@ -143,6 +191,32 @@
       id: 'M4A-08-02', name: '编码规则（书架号等）',
       unit: '综合与实践　生活中的编码', bookPage: 27, prereq: ['M4A-08-01'],
       difficultyBase: 0.5, method: 'M-CODE2', implemented: true
+    },
+    // ---- 第三批：对着《必背知识点汇总》的高频易错补的 5 个知识点 ----
+    {
+      id: 'M4A-01-08', name: '数位与计数单位',
+      unit: '第一单元　万以上数的认识', bookPage: 6, prereq: ['M4A-01-03'],
+      difficultyBase: 0.42, method: 'M-PLACE-UNIT', implemented: true
+    },
+    {
+      id: 'M4A-06-07', name: '组合图形面积（去掉一部分）',
+      unit: '第六单元　长方形、正方形的面积', bookPage: 82, prereq: ['M4A-06-01'],
+      difficultyBase: 0.42, method: 'M-COMBO-AREA', implemented: true
+    },
+    {
+      id: 'M4A-06-08', name: '面积单位的正确使用',
+      unit: '第六单元　长方形、正方形的面积', bookPage: 78, prereq: ['M4A-06-01', 'M4A-06-04'],
+      difficultyBase: 0.42, method: 'M-AREA-UNIT', implemented: true
+    },
+    {
+      id: 'M4A-04-08', name: '估算：估大与估小',
+      unit: '第四单元　两、三位数乘两位数', bookPage: 57, prereq: ['M4A-04-06'],
+      difficultyBase: 0.42, method: 'M-ESTIMATE-DIR', implemented: true
+    },
+    {
+      id: 'M4A-09-01', name: '质量单位与从小量推算大量',
+      unit: '综合实践　节约一粒米', bookPage: 110, prereq: ['M4A-04-01'],
+      difficultyBase: 0.42, method: 'M-MASS', implemented: true
     }
   ];
 
@@ -798,6 +872,974 @@
     };
   };
 
+  // ====================== 第三批：复习重点里的高频易错 ======================
+  // 题型刻意不只做选择题：填空写数、判断对错、选择、解决问题都有，
+  // 和真实卷子的题型对得上，孩子换着法儿练才不会只认一种问法。
+
+  // 16. 数位与计数单位
+  FAMILIES.placeValue = function (spec) {
+    return {
+      id: spec.id, kp: spec.kp, difficulty: spec.difficulty,
+      shape: spec.shape, method: spec.method,
+      gen: function (rng) {
+        var tools = spec._tools;
+        var mode = spec.mode || 'value';
+
+        if (mode === 'value') {
+          var places = [
+            { place: '千万位', unit: '千万' },
+            { place: '百万位', unit: '百万' },
+            { place: '十万位', unit: '十万' },
+            { place: '万位', unit: '万' },
+            { place: '千位', unit: '千' }
+          ];
+          var pi = tools.pickInt(rng, 0, 4);
+          var p = places[pi];
+          var digit = tools.pickInt(rng, 2, 9);
+          var arr = [0, 0, 0, 0, 0, 0, 0, 0];
+          arr[pi] = digit;
+          if (pi === 0) arr[0] = digit;
+          else arr[0] = tools.pickInt(rng, 3, 9);
+          var num = arr.join('');
+          var prevUnit = pi > 0 ? places[pi - 1].unit : '亿';
+          var nextUnit = pi < 4 ? places[pi + 1].unit : '百';
+          var correct = digit + ' 个' + p.unit;
+          var wrongs = [
+            { label: digit + ' 个' + prevUnit, tag: 'DIGIT_VALUE_WRONG' },
+            { label: digit + ' 个' + nextUnit, tag: 'DIGIT_VALUE_WRONG' },
+            { label: digit + ' 个' + p.place, tag: 'PLACE_UNIT_CONFUSE' }
+          ];
+          return {
+            stem: '在 ' + num + ' 中，数字 ' + digit + ' 在' + p.place + '上，它表示（　　）。',
+            steps: [
+              {
+                id: 'concept', tier: 1, type: 'choice',
+                prompt: '“' + p.place + '”和“' + p.unit + '”有什么不同？',
+                answer: 1,
+                options: opts(rng, tools.shuffle,
+                  { label: '“' + p.place + '”是数位，“' + p.unit + '”是计数单位', tag: null },
+                  [{ label: '“' + p.place + '”是计数单位，“' + p.unit + '”是数位', tag: 'PLACE_UNIT_CONFUSE' },
+                   { label: '两个是一回事，只是叫法不同', tag: 'PLACE_UNIT_CONFUSE' }]),
+                hint: '带“位”字的是位置，不带“位”字的是计数单位。',
+                teach: ['“' + p.place + '”是数位（位置），“' + p.unit + '”是计数单位']
+              },
+              {
+                id: 'final', tier: 0, type: 'choice',
+                prompt: '它表示下面哪一个？',
+                answer: 1,
+                options: opts(rng, tools.shuffle, { label: correct, tag: null }, wrongs),
+                hint: '先看它在哪一位，再想这一位的计数单位是什么。',
+                teach: [num + ' 里 ' + digit + ' 在' + p.place + '，这一位的计数单位是' + p.unit,
+                  '所以 ' + digit + ' 表示 ' + correct]
+              }
+            ],
+            facts: { kind: 'place-value', num: Number(num), place: p.place, unit: p.unit, digit: digit, expect: 1 }
+          };
+        }
+
+        if (mode === 'judge') {
+          var cases = [
+            { text: '“十万位”是数位，“十万”是计数单位；100000 里的 1 就在十万位上。', ok: true, tag: 'PLACE_UNIT_CONFUSE' },
+            { text: '在 300000 中，数字 3 所在的“十万位”是计数单位。', ok: false, tag: 'PLACE_UNIT_CONFUSE' },
+            { text: '数位和计数单位是一回事：1000 里的 1 在千位上，表示 1 个千，所以“千位”就是“千”。', ok: false, tag: 'PLACE_UNIT_CONFUSE' },
+            { text: '“千万位”是数位，它对应的计数单位是“千万”；10000000 里的 1 就在千万位上。', ok: true, tag: 'PLACE_UNIT_CONFUSE' }
+          ];
+          var cs = tools.shuffle(rng, cases)[0];
+          var ans = cs.ok ? 1 : 2;
+          var optsJ = cs.ok
+            ? [{ value: 1, label: '对', tag: null }, { value: 2, label: '错', tag: cs.tag }]
+            : [{ value: 1, label: '对', tag: cs.tag }, { value: 2, label: '错', tag: null }];
+          return {
+            stem: cs.text + '（判断对错）',
+            steps: [
+              {
+                id: 'concept', tier: 1, type: 'choice',
+                prompt: '数位和计数单位，哪一个表示“位置”？',
+                answer: 1,
+                options: opts(rng, tools.shuffle,
+                  { label: '数位', tag: null },
+                  [{ label: '计数单位', tag: 'PLACE_UNIT_CONFUSE' },
+                   { label: '两个都表示位置', tag: 'PLACE_UNIT_CONFUSE' }]),
+                hint: '数位是位置，计数单位是数。',
+                teach: ['“个位、十位、十万位”这些带“位”的是数位（位置）', '“一、十、十万”这些是计数单位（数）']
+              },
+              {
+                id: 'final', tier: 0, type: 'choice',
+                prompt: '这句话对吗？',
+                answer: ans,
+                options: tools.shuffle(rng, optsJ),
+                hint: '带“位”字的是位置，不带“位”字的是计数单位。',
+                teach: cs.ok
+                  ? ['这句话说对了：带“位”字的是数位，不带“位”字的是计数单位']
+                  : ['这句话说错了：“十万位”是数位，“十万”才是计数单位', '说位置带“位”，说几个几不带“位”']
+              }
+            ],
+            facts: { kind: 'place-unit-judge', expect: ans }
+          };
+        }
+
+        if (mode === 'read-place') {
+          var list = [
+            { place: '万位', idx: 5 }, { place: '十万位', idx: 6 },
+            { place: '百万位', idx: 7 }, { place: '千万位', idx: 8 }, { place: '亿位', idx: 9 }
+          ];
+          var item = tools.shuffle(rng, list)[0];
+          return {
+            stem: '在数位顺序表中，从右边起，第（　　）位是' + item.place + '？（个位是第 1 位）',
+            steps: [
+              {
+                id: 'order', tier: 1, type: 'choice',
+                prompt: '数位顺序应该从哪边开始数？',
+                answer: 1,
+                options: opts(rng, tools.shuffle,
+                  { label: '从右边（个位）往左数', tag: null },
+                  [{ label: '从左边往右数', tag: 'PLACE_ORDER_WRONG' },
+                   { label: '从中间往两边数', tag: 'PLACE_ORDER_WRONG' }]),
+                hint: '个位在最右边，越往左数位越高。',
+                teach: ['数位顺序从右往左：个位、十位、百位、千位、万位……']
+              },
+              {
+                id: 'final', tier: 0, type: 'number',
+                prompt: '从右边起，第几位是' + item.place + '？',
+                answer: item.idx,
+                distractors: safeDistractors(item.idx,
+                  [{ value: item.idx - 1, tag: 'PLACE_ORDER_WRONG' }, { value: item.idx + 1, tag: 'PLACE_ORDER_WRONG' }],
+                  [item.idx - 2, item.idx + 2, item.idx + 3, item.idx - 3]),
+                hint: '从个位开始一位一位往左数。',
+                teach: ['从右边起：个位第 1 位、十位第 2 位、百位第 3 位……', item.place + '是第 ' + item.idx + ' 位']
+              }
+            ],
+            facts: { kind: 'place-read', place: item.place, idx: item.idx, expect: item.idx }
+          };
+        }
+
+        if (mode === 'build') {
+          var hi = tools.pickInt(rng, 3, 7);
+          var lo = tools.pickInt(rng, 2, 9);
+          var correctNum = hi * 10000000 + lo * 100000;
+          var w1 = hi * 10000000 + lo * 1000000;   // 放到了百万位
+          var w2 = hi * 10000000 + lo * 10000;     // 放到了万位
+          var w3 = hi * 1000000 + lo * 10000;      // 少了最高位那一位
+          return {
+            stem: '一个八位数，最高位上是 ' + hi + '，十万位上是 ' + lo + '，其余各位上都是 0。这个数是（　　）。',
+            steps: [
+              {
+                id: 'top', tier: 1, type: 'number',
+                prompt: '这个数的最高位是第几位（从右边数）？',
+                answer: 8,
+                distractors: [{ value: 7, tag: 'PLACE_ORDER_WRONG' }, { value: 9, tag: 'PLACE_ORDER_WRONG' }],
+                hint: '八位数最高位是千万位，千万位是从右边数第几位？',
+                teach: ['八位数最高位是千万位', '从右边数：千万位是第 8 位']
+              },
+              {
+                id: 'final', tier: 0, type: 'choice',
+                prompt: '这个数是多少？',
+                answer: 1,
+                options: opts(rng, tools.shuffle,
+                  { label: String(correctNum), tag: null },
+                  [{ label: String(w1), tag: 'DIGIT_VALUE_WRONG' },
+                   { label: String(w2), tag: 'DIGIT_VALUE_WRONG' },
+                   { label: String(w3), tag: 'PLACE_ORDER_WRONG' }]),
+                hint: '先写最高位上的数，再对着数位顺序表一位一位补 0。',
+                teach: ['千万位写 ' + hi + '，十万位写 ' + lo + '，其余各位都是 0',
+                  '所以这个数是 ' + correctNum]
+              }
+            ],
+            facts: { kind: 'place-build', num: correctNum, expect: 1 }
+          };
+        }
+
+        // 理论上到不了这里；默认回退到 value 模式会更好，但保留 throw 让错误当场暴露
+        throw new Error('placeValue: 未知 mode ' + mode);
+      }
+    };
+  };
+
+  // 17. 组合图形面积：去掉一部分求剩余
+  FAMILIES.comboArea = function (spec) {
+    return {
+      id: spec.id, kp: spec.kp, difficulty: spec.difficulty,
+      shape: spec.shape, method: spec.method,
+      gen: function (rng) {
+        var tools = spec._tools;
+        var mode = spec.mode || 'cut';
+
+        if (mode === 'cut') {
+          var a = tools.pickInt(rng, 10, 18), b = tools.pickInt(rng, 6, 12);
+          if (a === b) b += 1;
+          var c = tools.pickInt(rng, 2, 5), d = tools.pickInt(rng, 2, 4);
+          var total = a * b, cut = c * d, ans = total - cut;
+          return {
+            stem: '一块长 ' + a + ' 米、宽 ' + b + ' 米的长方形菜地，中间修了一个长 ' + c + ' 米、宽 ' + d + ' 米的长方形水池。剩下的菜地面积是多少平方米？',
+            steps: [
+              {
+                id: 'total', tier: 1, type: 'number',
+                prompt: '菜地的总面积是多少平方米？',
+                answer: total,
+                distractors: safeDistractors(total,
+                  [{ value: 2 * (a + b), tag: 'AREA_PERIMETER' }, { value: a + b, tag: 'AREA_PERIMETER' }],
+                  [total + 1, total + 2, total + 3]),
+                hint: '长方形面积 = 长 × 宽。',
+                teach: [a + ' × ' + b + ' = ' + total + '（平方米）']
+              },
+              {
+                id: 'final', tier: 0, type: 'number',
+                prompt: '剩下的菜地面积是多少平方米？',
+                answer: ans,
+                distractors: safeDistractors(ans,
+                  [{ value: total + cut, tag: 'COMBO_ADD_NOT_SUB' },
+                   { value: total, tag: 'COMBO_PART_WRONG' },
+                   { value: cut, tag: 'COMBO_PART_WRONG' }],
+                  [ans + 2, ans + 10, total + cut + 1, cut + 1]),
+                hint: '用总面积减去水池的面积，不是加。',
+                teach: ['水池面积：' + c + ' × ' + d + ' = ' + cut + '（平方米）',
+                  '剩下：' + total + ' − ' + cut + ' = ' + ans + '（平方米）']
+              }
+            ],
+            facts: { kind: 'combo-area', mode: 'cut', a: a, b: b, c: c, d: d, total: total, cut: cut, expect: ans }
+          };
+        }
+
+        if (mode === 'corner') {
+          var a2 = tools.pickInt(rng, 8, 14), b2 = tools.pickInt(rng, 5, 10);
+          if (a2 === b2) a2 += 1;
+          var s = tools.pickInt(rng, 2, 4);
+          var total2 = a2 * b2, cut2 = s * s, ans2 = total2 - cut2;
+          return {
+            stem: '一张长方形纸长 ' + a2 + ' 分米、宽 ' + b2 + ' 分米，从它的一端剪去一个边长 ' + s + ' 分米的正方形。剩下的面积是多少平方分米？',
+            steps: [
+              {
+                id: 'cut', tier: 1, type: 'number',
+                prompt: '剪去的正方形面积是多少平方分米？',
+                answer: cut2,
+                distractors: safeDistractors(cut2,
+                  [{ value: s * 4, tag: 'AREA_PERIMETER' }, { value: s * 2, tag: 'COMBO_PART_WRONG' }],
+                  [cut2 + 1, cut2 + 2, cut2 + 3]),
+                hint: '正方形的面积 = 边长 × 边长。',
+                teach: [s + ' × ' + s + ' = ' + cut2 + '（平方分米）']
+              },
+              {
+                id: 'final', tier: 0, type: 'number',
+                prompt: '剩下的面积是多少平方分米？',
+                answer: ans2,
+                distractors: safeDistractors(ans2,
+                  [{ value: total2 + cut2, tag: 'COMBO_ADD_NOT_SUB' },
+                   { value: total2, tag: 'COMBO_PART_WRONG' },
+                   { value: cut2, tag: 'COMBO_PART_WRONG' }],
+                  [ans2 + 2, ans2 + 6, total2 + cut2 + 1, cut2 + 1]),
+                hint: '用整张纸的面积减去剪去那一块的面积。',
+                teach: ['整张纸面积：' + a2 + ' × ' + b2 + ' = ' + total2 + '（平方分米）',
+                  '剩下：' + total2 + ' − ' + cut2 + ' = ' + ans2 + '（平方分米）']
+              }
+            ],
+            facts: { kind: 'combo-area', mode: 'corner', a: a2, b: b2, s: s, total: total2, cut: cut2, expect: ans2 }
+          };
+        }
+
+        if (mode === 'four') {
+          var a3 = tools.pickInt(rng, 14, 20), b3 = tools.pickInt(rng, 9, 14);
+          var s3 = tools.pickInt(rng, 2, 4);
+          var total3 = a3 * b3, one3 = s3 * s3, cut3 = one3 * 4, ans3 = total3 - cut3;
+          return {
+            stem: '一张长方形铁皮长 ' + a3 + ' 厘米、宽 ' + b3 + ' 厘米，从四个角各剪去一个边长 ' + s3 + ' 厘米的正方形。剩下的铁皮面积是多少平方厘米？',
+            steps: [
+              {
+                id: 'cut', tier: 1, type: 'number',
+                prompt: '四个角一共剪去多少平方厘米？',
+                answer: cut3,
+                distractors: safeDistractors(cut3,
+                  [{ value: one3, tag: 'COMBO_PART_WRONG' }, { value: s3 * 4, tag: 'AREA_PERIMETER' }],
+                  [cut3 + 1, cut3 + s3, cut3 + 4]),
+                hint: '先算一个角的小正方形面积，再乘角的个数。',
+                teach: ['一个角：' + s3 + ' × ' + s3 + ' = ' + one3 + '（平方厘米）',
+                  '四个角：' + one3 + ' × 4 = ' + cut3 + '（平方厘米）']
+              },
+              {
+                id: 'final', tier: 0, type: 'number',
+                prompt: '剩下的铁皮面积是多少平方厘米？',
+                answer: ans3,
+                distractors: safeDistractors(ans3,
+                  [{ value: total3 - one3, tag: 'COMBO_PART_WRONG' },
+                   { value: total3 + cut3, tag: 'COMBO_ADD_NOT_SUB' },
+                   { value: total3, tag: 'COMBO_PART_WRONG' }],
+                  [ans3 + 2, ans3 + 8, total3 - one3 - 1, total3 + 1]),
+                hint: '用整张铁皮的面积减去四个角的总面积。',
+                teach: ['整张铁皮：' + a3 + ' × ' + b3 + ' = ' + total3 + '（平方厘米）',
+                  total3 + ' − ' + cut3 + ' = ' + ans3 + '（平方厘米）']
+              }
+            ],
+            facts: { kind: 'combo-area', mode: 'four', a: a3, b: b3, s: s3, total: total3, cut: cut3, expect: ans3 }
+          };
+        }
+
+        if (mode === 'maxsquare') {
+          var a4 = tools.pickInt(rng, 7, 12), b4 = tools.pickInt(rng, 4, 8);
+          while (a4 === b4 || a4 === 2 * b4) { a4 = tools.pickInt(rng, 7, 12); b4 = tools.pickInt(rng, 4, 8); }
+          var rem4 = (a4 - b4) * b4;
+          var variants = [
+            { text: '从长 ' + a4 + ' 厘米、宽 ' + b4 + ' 厘米的长方形纸上剪去一个最大的正方形，剩下的面积是 ' + rem4 + ' 平方厘米。', ok: true },
+            { text: '从长 ' + a4 + ' 厘米、宽 ' + b4 + ' 厘米的长方形纸上剪去一个最大的正方形，这个正方形的边长是 ' + a4 + ' 厘米。', ok: false },
+            { text: '从长 ' + a4 + ' 厘米、宽 ' + b4 + ' 厘米的长方形纸上剪去一个最大的正方形，剩下的面积是 ' + ((a4 - b4) * (a4 - b4)) + ' 平方厘米。', ok: false }
+          ];
+          var v = tools.shuffle(rng, variants)[0];
+          var ans4 = v.ok ? 1 : 2;
+          var tag4 = v.ok ? 'COMBO_PART_WRONG' : (v.text.indexOf('边长是') >= 0 ? 'COMBO_PART_WRONG' : 'COMBO_PART_WRONG');
+          var opts4 = v.ok
+            ? [{ value: 1, label: '对', tag: null }, { value: 2, label: '错', tag: tag4 }]
+            : [{ value: 1, label: '对', tag: tag4 }, { value: 2, label: '错', tag: null }];
+          return {
+            stem: v.text + '（判断对错）',
+            steps: [
+              {
+                id: 'side', tier: 1, type: 'choice',
+                prompt: '从长方形里剪一个最大的正方形，边长由谁决定？',
+                answer: 1,
+                options: opts(rng, tools.shuffle,
+                  { label: '由短边（宽）决定', tag: null },
+                  [{ label: '由长边决定', tag: 'COMBO_PART_WRONG' },
+                   { label: '由长和宽加起来决定', tag: 'COMBO_PART_WRONG' }]),
+                hint: '正方形四条边一样长，边长不能超过长方形的宽。',
+                teach: ['最大的正方形边长 = 长方形的宽（短边）',
+                  '剩下的是一个长 ' + b4 + ' 厘米、宽 ' + (a4 - b4) + ' 厘米的小长方形']
+              },
+              {
+                id: 'final', tier: 0, type: 'choice',
+                prompt: '这句话对吗？',
+                answer: ans4,
+                options: tools.shuffle(rng, opts4),
+                hint: '先想最大的正方形边长是多少，再算剩下部分的面积。',
+                teach: ['最大的正方形边长是 ' + b4 + ' 厘米，面积是 ' + (b4 * b4) + ' 平方厘米',
+                  '剩下部分：' + a4 * b4 + ' − ' + b4 * b4 + ' = ' + rem4 + '（平方厘米）',
+                  '它其实是一个长 ' + b4 + ' 厘米、宽 ' + (a4 - b4) + ' 厘米的长方形']
+              }
+            ],
+            facts: { kind: 'combo-area', mode: 'maxsquare-judge', a: a4, b: b4, rem: rem4, expect: ans4 }
+          };
+        }
+
+        if (mode === 'choose') {
+          var a5 = tools.pickInt(rng, 7, 12), b5 = tools.pickInt(rng, 3, 7);
+          while (a5 === b5 || a5 === 2 * b5) { a5 = tools.pickInt(rng, 7, 12); b5 = tools.pickInt(rng, 3, 7); }
+          var rem5 = (a5 - b5) * b5;
+          var sq5 = (a5 - b5) * (a5 - b5);
+          var wrongA = sq5 === rem5 ? rem5 + 1 : sq5;
+          return {
+            stem: '从长 ' + a5 + ' 厘米、宽 ' + b5 + ' 厘米的长方形纸上剪去一个最大的正方形，剩下部分的面积是多少平方厘米？',
+            steps: [
+              {
+                id: 'side', tier: 1, type: 'number',
+                prompt: '剪去的最大正方形边长是多少厘米？',
+                answer: b5,
+                distractors: safeDistractors(b5,
+                  [{ value: a5, tag: 'COMBO_PART_WRONG' }, { value: a5 - b5, tag: 'COMBO_PART_WRONG' }],
+                  [b5 + 1, b5 + 2, b5 + 3]),
+                hint: '最大的正方形边长不能超过长方形的宽。',
+                teach: ['最大的正方形边长 = 长方形的宽 = ' + b5 + ' 厘米']
+              },
+              {
+                id: 'final', tier: 0, type: 'choice',
+                prompt: '剩下部分的面积是多少平方厘米？',
+                answer: 1,
+                options: opts(rng, tools.shuffle,
+                  { label: rem5 + ' 平方厘米', tag: null },
+                  [{ label: wrongA + ' 平方厘米', tag: 'COMBO_PART_WRONG' },
+                   { label: (a5 * b5) + ' 平方厘米', tag: 'COMBO_PART_WRONG' },
+                   { label: (2 * (a5 - b5 + b5)) + ' 平方厘米', tag: 'AREA_PERIMETER' }]),
+                hint: '先用总面积减去剪去的正方形面积，再看剩下的长方形长和宽各是多少。',
+                teach: ['整张纸：' + a5 + ' × ' + b5 + ' = ' + (a5 * b5) + '（平方厘米）',
+                  '剪去：' + b5 + ' × ' + b5 + ' = ' + (b5 * b5) + '（平方厘米）',
+                  '剩下：' + (a5 * b5) + ' − ' + (b5 * b5) + ' = ' + rem5 + '（平方厘米）']
+              }
+            ],
+            facts: { kind: 'combo-area', mode: 'choose', a: a5, b: b5, rem: rem5, expect: 1 }
+          };
+        }
+
+        throw new Error('comboArea: 未知 mode ' + mode);
+      }
+    };
+  };
+
+  // 18. 面积单位的正确使用
+  FAMILIES.areaUnitGap = function (spec) {
+    return {
+      id: spec.id, kp: spec.kp, difficulty: spec.difficulty,
+      shape: spec.shape, method: spec.method,
+      gen: function (rng) {
+        var tools = spec._tools;
+        var mode = spec.mode || 'choice-unit';
+
+        if (mode === 'choice-unit') {
+          var a = tools.pickInt(rng, 4, 9), b = tools.pickInt(rng, 3, 7);
+          while (a === b || a * b === 2 * (a + b)) { b = tools.pickInt(rng, 3, 7); }
+          var area = a * b, per = 2 * (a + b);
+          return {
+            stem: '一个长方形长 ' + a + ' 厘米、宽 ' + b + ' 厘米，它的面积是（　　）。',
+            steps: [
+              {
+                id: 'unit', tier: 1, type: 'choice',
+                prompt: '面积单位应该怎么写？',
+                answer: 1,
+                options: opts(rng, tools.shuffle,
+                  { label: '平方厘米', tag: null },
+                  [{ label: '厘米', tag: 'AREA_UNIT_SQUARE_LOST' },
+                   { label: '厘米乘厘米', tag: 'AREA_UNIT_SQUARE_LOST' }]),
+                hint: '面积是“面”的大小，长度单位前面要加“平方”。',
+                teach: ['长度单位是厘米，面积单位是平方厘米']
+              },
+              {
+                id: 'final', tier: 0, type: 'choice',
+                prompt: '它的面积是下面哪一个？',
+                answer: 1,
+                options: opts(rng, tools.shuffle,
+                  { label: area + ' 平方厘米', tag: null },
+                  [{ label: area + ' 厘米', tag: 'AREA_UNIT_SQUARE_LOST' },
+                   { label: per + ' 厘米', tag: 'AREA_PERIMETER' },
+                   { label: (a + b) + ' 平方厘米', tag: 'COMBO_PART_WRONG' }]),
+                hint: '先算长 × 宽，再给单位带上“平方”。',
+                teach: [a + ' × ' + b + ' = ' + area, '面积单位是平方厘米，所以是 ' + area + ' 平方厘米']
+              }
+            ],
+            facts: { kind: 'area-unit-gap', mode: 'choice-unit', a: a, b: b, area: area, expect: 1 }
+          };
+        }
+
+        if (mode === 'judge') {
+          var cases = [
+            { text: '边长 1 厘米的正方形，面积是 1 平方厘米；面积单位不能写成厘米、分米、米。', ok: true, tag: 'AREA_UNIT_SQUARE_LOST' },
+            { text: '一块手帕的面积是 4 平方分米，也可以写成 4 分米。', ok: false, tag: 'AREA_UNIT_SQUARE_LOST' },
+            { text: '边长 1 分米的正方形，面积是 1 平方分米。', ok: true, tag: 'AREA_UNIT_SQUARE_LOST' },
+            { text: '教室的面积大约是 48 平方厘米。', ok: false, tag: 'UNIT_CHOICE_WRONG' }
+          ];
+          var cs = tools.shuffle(rng, cases)[0];
+          var ans = cs.ok ? 1 : 2;
+          var optsJ = cs.ok
+            ? [{ value: 1, label: '对', tag: null }, { value: 2, label: '错', tag: cs.tag }]
+            : [{ value: 1, label: '对', tag: cs.tag }, { value: 2, label: '错', tag: null }];
+          return {
+            stem: cs.text + '（判断对错）',
+            steps: [
+              {
+                id: 'unit', tier: 1, type: 'choice',
+                prompt: '“平方厘米”和“厘米”有什么不同？',
+                answer: 1,
+                options: opts(rng, tools.shuffle,
+                  { label: '平方厘米是面积单位，厘米是长度单位', tag: null },
+                  [{ label: '两个是同一个单位', tag: 'AREA_UNIT_SQUARE_LOST' },
+                   { label: '厘米是面积单位', tag: 'AREA_UNIT_SQUARE_LOST' }]),
+                hint: '面积用面积单位，长度用长度单位，别混着写。',
+                teach: ['面积单位：平方厘米、平方分米、平方米', '长度单位：厘米、分米、米']
+              },
+              {
+                id: 'final', tier: 0, type: 'choice',
+                prompt: '这句话对吗？',
+                answer: ans,
+                options: tools.shuffle(rng, optsJ),
+                hint: '面积用面积单位，长度用长度单位，还要看大小合不合适。',
+                teach: cs.ok
+                  ? ['这句话说对了：面积单位要带“平方”，长度单位不带']
+                  : ['这句话说错了：面积的单位必须带“平方”，不能写成厘米、分米、米', '选单位还要看东西多大：手帕用平方分米，教室用平方米']
+              }
+            ],
+            facts: { kind: 'area-unit-gap', mode: 'judge', expect: ans }
+          };
+        }
+
+        if (mode === 'reverse') {
+          var w = tools.pickInt(rng, 3, 9), l = tools.pickInt(rng, 5, 12);
+          var area2 = l * w;
+          return {
+            stem: '一块长方形桌面的面积是 ' + area2 + ' 平方分米，长是 ' + l + ' 分米。它的宽是多少分米？',
+            steps: [
+              {
+                id: 'method', tier: 1, type: 'choice',
+                prompt: '已知面积和长，求宽用什么方法？',
+                answer: 1,
+                options: opts(rng, tools.shuffle,
+                  { label: '面积 ÷ 长', tag: null },
+                  [{ label: '面积 × 长', tag: 'DIV_MUL_REVERSE' },
+                   { label: '长 ÷ 面积', tag: 'DIV_MUL_REVERSE' }]),
+                hint: '面积 = 长 × 宽，反过来求宽就用除法。',
+                teach: ['长 × 宽 = 面积，所以 宽 = 面积 ÷ 长']
+              },
+              {
+                id: 'final', tier: 0, type: 'number',
+                prompt: '宽是多少分米？',
+                answer: w,
+                distractors: safeDistractors(w,
+                  [{ value: area2 - l, tag: 'RELATION_REVERSE' }, { value: area2 * l, tag: 'DIV_MUL_REVERSE' }],
+                  [w + 1, w + 2, w + 3, l + 1]),
+                hint: '用面积除以长。',
+                teach: [area2 + ' ÷ ' + l + ' = ' + w + '（分米）', '面积单位是平方分米，宽是长度，单位是分米']
+              }
+            ],
+            facts: { kind: 'area-unit-gap', mode: 'reverse', l: l, w: w, area: area2, expect: w }
+          };
+        }
+
+        if (mode === 'mixunit') {
+          var l2 = tools.pickInt(rng, 4, 9);
+          var wCm = tools.pickInt(rng, 3, 9) * 10;
+          while (wCm === l2 * 10) wCm = tools.pickInt(rng, 3, 9) * 10;
+          var wDm = wCm / 10;
+          var areaDm = l2 * wDm;
+          var rawMul = l2 * wCm;
+          var cmAsDm = (l2 * 10) * wCm;
+          var perMix = 2 * (l2 * 10 + wCm);
+          return {
+            stem: '一个长方形的长是 ' + l2 + ' 分米，宽是 ' + wCm + ' 厘米。它的面积是多少平方分米？',
+            steps: [
+              {
+                id: 'convert', tier: 1, type: 'number',
+                prompt: '宽 ' + wCm + ' 厘米 = 多少分米？',
+                answer: wDm,
+                distractors: safeDistractors(wDm,
+                  [{ value: wCm * 10, tag: 'UNIT_CONVERT_DIR' }, { value: wCm, tag: 'UNIT_MISMATCH' }],
+                  [wDm + 1, wDm + 2, wDm + 3]),
+                hint: '厘米换分米要除以进率十。',
+                teach: ['1 分米 = 10 厘米', wCm + ' 厘米 = ' + wDm + ' 分米']
+              },
+              {
+                id: 'final', tier: 0, type: 'choice',
+                prompt: '它的面积是多少平方分米？',
+                answer: 1,
+                options: opts(rng, tools.shuffle,
+                  { label: areaDm + ' 平方分米', tag: null },
+                  [{ label: rawMul + ' 平方分米', tag: 'UNIT_MISMATCH' },
+                   { label: cmAsDm + ' 平方分米', tag: 'AREA_UNIT_RATE' },
+                   { label: perMix + ' 平方分米', tag: 'AREA_PERIMETER' }]),
+                hint: '先把长和宽换成同一种单位，再算长 × 宽。',
+                teach: [wCm + ' 厘米 = ' + wDm + ' 分米', l2 + ' × ' + wDm + ' = ' + areaDm + '（平方分米）']
+              }
+            ],
+            facts: { kind: 'area-unit-gap', mode: 'mixunit', l: l2, wCm: wCm, expect: 1 }
+          };
+        }
+
+        if (mode === 'perimtoarea') {
+          var side = tools.pickInt(rng, 5, 9);
+          while (side === 4) side = tools.pickInt(rng, 5, 9);
+          var per2 = side * 4, area3 = side * side;
+          return {
+            stem: '用一根 ' + per2 + ' 厘米长的铁丝正好围成一个正方形。这个正方形的面积是多少平方厘米？',
+            steps: [
+              {
+                id: 'side', tier: 1, type: 'number',
+                prompt: '这个正方形的边长是多少厘米？',
+                answer: side,
+                distractors: safeDistractors(side,
+                  [{ value: per2, tag: 'AREA_PERIMETER' }, { value: per2 / 2, tag: 'COMBO_PART_WRONG' }],
+                  [side + 1, side + 2, side + 3]),
+                hint: '正方形的周长 = 边长 × 4，反过来用周长 ÷ 4 求边长。',
+                teach: [per2 + ' ÷ 4 = ' + side + '（厘米）']
+              },
+              {
+                id: 'final', tier: 0, type: 'choice',
+                prompt: '这个正方形的面积是多少平方厘米？',
+                answer: 1,
+                options: opts(rng, tools.shuffle,
+                  { label: area3 + ' 平方厘米', tag: null },
+                  [{ label: per2 + ' 平方厘米', tag: 'AREA_PERIMETER' },
+                   { label: (side * 2) + ' 平方厘米', tag: 'SIDE_SQUARE_CONFUSE' },
+                   { label: per2 * 2 + ' 平方厘米', tag: 'AREA_PERIMETER' }]),
+                hint: '先求边长，再用边长 × 边长求面积。',
+                teach: ['边长：' + per2 + ' ÷ 4 = ' + side + '（厘米）',
+                  '面积：' + side + ' × ' + side + ' = ' + area3 + '（平方厘米）']
+              }
+            ],
+            facts: { kind: 'area-unit-gap', mode: 'perimtoarea', side: side, per: per2, expect: 1 }
+          };
+        }
+
+        throw new Error('areaUnitGap: 未知 mode ' + mode);
+      }
+    };
+  };
+
+  // 19. 估算：估大还是估小
+  FAMILIES.estimateDir = function (spec) {
+    return {
+      id: spec.id, kp: spec.kp, difficulty: spec.difficulty,
+      shape: spec.shape, method: spec.method,
+      gen: function (rng) {
+        var tools = spec._tools;
+        var mode = spec.mode || 'dir';
+
+        if (mode === 'dir') {
+          var prices = [42, 43, 44, 46, 47, 48, 49, 52, 53, 54, 56, 57, 58];
+          var price = tools.shuffle(rng, prices)[0];
+          var qty = tools.pickInt(rng, 4, 7);
+          var over = Math.ceil(price / 10) * 10;
+          var under = Math.floor(price / 10) * 10;
+          var costEst = over * qty;
+          var underCost = under * qty;
+          var overBig = over + 10;
+          var bigCost = overBig * qty;
+          var budget = costEst + tools.pickInt(rng, 5, 25);
+          return {
+            stem: '妈妈带了 ' + budget + ' 元，要买 ' + qty + ' 千克苹果，每千克 ' + price + ' 元。她想判断钱一定够，应该怎样估？',
+            steps: [
+              {
+                id: 'dir', tier: 1, type: 'choice',
+                prompt: '要证明钱一定够，单价应该往大估还是往小估？',
+                answer: 1,
+                options: opts(rng, tools.shuffle,
+                  { label: '往大估', tag: null },
+                  [{ label: '往小估', tag: 'EST_DIR_LOW' },
+                   { label: '估大估小都行', tag: 'EST_JUDGE_WRONG' }]),
+                hint: '估大了都够，实际花的只会更少，就一定够。',
+                teach: ['往大估都够，实际一定够', '往小估算出来的钱比实际少，不能证明够']
+              },
+              {
+                id: 'final', tier: 0, type: 'choice',
+                prompt: '下面哪种想法正确？',
+                answer: 1,
+                options: opts(rng, tools.shuffle,
+                  { label: '把 ' + price + ' 往大估成 ' + over + '，' + over + ' 乘 ' + qty + ' 得 ' + costEst + ' 元，不超过 ' + budget + ' 元，所以一定够', tag: null },
+                  [{ label: '把 ' + price + ' 往小估成 ' + under + '，得 ' + underCost + ' 元，比 ' + budget + ' 元少，所以一定够', tag: 'EST_DIR_LOW' },
+                   { label: '把 ' + price + ' 往大估成 ' + overBig + '，得 ' + bigCost + ' 元，比 ' + budget + ' 元多，所以不够', tag: 'EST_JUDGE_WRONG' }]),
+                hint: '先看往哪边估，再拿估出来的钱和带的钱比。',
+                teach: [price + ' 往大估成 ' + over + '：' + over + ' × ' + qty + ' = ' + costEst + '（元）',
+                  costEst + ' 不超过 ' + budget + '，往大估都够，实际一定够']
+              }
+            ],
+            facts: { kind: 'estimate-dir', mode: 'dir', price: price, qty: qty, budget: budget, over: over, expect: 1 }
+          };
+        }
+
+        if (mode === 'fill') {
+          var p2 = tools.pickInt(rng, 42, 58);
+          while (p2 % 10 === 0) p2 = tools.pickInt(rng, 42, 58);
+          var q2 = tools.pickInt(rng, 4, 8);
+          var over2 = Math.ceil(p2 / 10) * 10;
+          var under2 = Math.floor(p2 / 10) * 10;
+          var est2 = over2 * q2;
+          var exact2 = p2 * q2;
+          var budget2 = est2 + tools.pickInt(rng, 5, 30);
+          return {
+            stem: '学校买 ' + q2 + ' 个足球，每个 ' + p2 + ' 元，带了 ' + budget2 + ' 元。要判断钱一定够，把每个足球的价钱往大估成整十数，' + q2 + ' 个一共大约多少元？',
+            steps: [
+              {
+                id: 'round', tier: 1, type: 'choice',
+                prompt: '把 ' + p2 + ' 往大估，应该看成哪个整十数？',
+                answer: 1,
+                options: opts(rng, tools.shuffle,
+                  { label: over2 + '', tag: null },
+                  [{ label: under2 + '', tag: 'ROUND_WRONG' },
+                   { label: (over2 + 10) + '', tag: 'ROUND_WRONG' }]),
+                hint: '往大估就往上看，最接近且比它大的整十数。',
+                teach: [p2 + ' 往大估成 ' + over2]
+              },
+              {
+                id: 'final', tier: 0, type: 'number',
+                prompt: q2 + ' 个足球大约多少元？',
+                answer: est2,
+                distractors: safeDistractors(est2,
+                  [{ value: exact2, tag: 'EXACT_NOT_ESTIMATE' }, { value: under2 * q2, tag: 'ROUND_WRONG' }],
+                  [est2 + q2, est2 + 10, est2 - 10, under2 * q2 + q2]),
+                hint: '用凑整后的整十数去乘个数。',
+                teach: [p2 + ' ≈ ' + over2, over2 + ' × ' + q2 + ' = ' + est2 + '（元）']
+              }
+            ],
+            facts: { kind: 'estimate-dir', mode: 'fill', price: p2, qty: q2, budget: budget2, expect: est2 }
+          };
+        }
+
+        if (mode === 'judge') {
+          var cases = [
+            { text: '买 6 个足球，每个 58 元：把单价往小估成 50 元，估出来的钱比带的少，就能说明钱一定够。', ok: false, tag: 'EST_DIR_LOW' },
+            { text: '买 6 个足球，每个 58 元：把单价往大估成 60 元，往大估后仍不超过带的钱，实际一定够。', ok: true, tag: 'EST_DIR_LOW' },
+            { text: '估算 48 乘 32 时，只要把其中一个数凑成整十数就可以了。', ok: false, tag: 'HALF_ROUNDED' },
+            { text: '把 49 往大估成 50，买 8 袋带 400 元：50 乘 8 等于 400，不超过 400，所以钱一定够。', ok: true, tag: 'EST_DIR_LOW' }
+          ];
+          var cs = tools.shuffle(rng, cases)[0];
+          var ans = cs.ok ? 1 : 2;
+          var optsJ = cs.ok
+            ? [{ value: 1, label: '对', tag: null }, { value: 2, label: '错', tag: cs.tag }]
+            : [{ value: 1, label: '对', tag: cs.tag }, { value: 2, label: '错', tag: null }];
+          return {
+            stem: cs.text + '（判断对错）',
+            steps: [
+              {
+                id: 'why', tier: 1, type: 'choice',
+                prompt: '判断钱“一定够”，为什么要把单价往大估？',
+                answer: 1,
+                options: opts(rng, tools.shuffle,
+                  { label: '往大估都不超过带的钱，实际更少，就一定够', tag: null },
+                  [{ label: '往大估是为了算得更准', tag: 'EXACT_NOT_ESTIMATE' },
+                   { label: '往大估和往小估效果一样', tag: 'EST_JUDGE_WRONG' }]),
+                hint: '估大了够，实际花的比估的少，当然够。',
+                teach: ['往大估后仍不超过带的钱，实际一定够', '往小估算出来少，不能证明钱够']
+              },
+              {
+                id: 'final', tier: 0, type: 'choice',
+                prompt: '这句话对吗？',
+                answer: ans,
+                options: tools.shuffle(rng, optsJ),
+                hint: '往大估仍不超过才是一定够；往小估不能证明。',
+                teach: cs.ok
+                  ? ['这句话说对了：往大估后都不超过带的钱，实际一定够']
+                  : ['这句话说错了：往小估算出来的钱只会比实际少，不能证明钱够', '要证明够，应该往大估；往大估都不超过，才是一定够']
+              }
+            ],
+            facts: { kind: 'estimate-dir', mode: 'judge', expect: ans }
+          };
+        }
+
+        if (mode === 'cover') {
+          var priceList = [48, 49, 58, 59, 68, 69];
+          var pr = tools.shuffle(rng, priceList)[0];
+          var q3 = tools.pickInt(rng, 5, 9);
+          var over3 = Math.ceil(pr / 10) * 10;
+          var under3 = Math.floor(pr / 10) * 10;
+          var est3 = over3 * q3;
+          var budget3 = est3;
+          var underCost3 = under3 * q3;
+          return {
+            stem: '每袋大米 ' + pr + ' 元，买 ' + q3 + ' 袋，带了 ' + budget3 + ' 元。要判断钱够不够，下面哪种想法正确？',
+            steps: [
+              {
+                id: 'equal', tier: 1, type: 'choice',
+                prompt: '带的钱正好等于“往大估”算出来的钱，能说明什么？',
+                answer: 1,
+                options: opts(rng, tools.shuffle,
+                  { label: '往大估都不超过带的钱，实际一定够', tag: null },
+                  [{ label: '实际一定不够', tag: 'EST_JUDGE_WRONG' },
+                   { label: '实际刚好把钱花光', tag: 'EST_JUDGE_WRONG' }]),
+                hint: '估大了都只是刚好，实际每袋更便宜，花得更少。',
+                teach: ['往大估后都没超过带的钱，实际一定够', '实际花的钱比估出来的少，不会花光']
+              },
+              {
+                id: 'final', tier: 0, type: 'choice',
+                prompt: '下面哪种想法正确？',
+                answer: 1,
+                options: opts(rng, tools.shuffle,
+                  { label: '把 ' + pr + ' 往大估成 ' + over3 + '，' + over3 + ' 乘 ' + q3 + ' 得 ' + est3 + '，不超过 ' + budget3 + '，所以一定够', tag: null },
+                  [{ label: '把 ' + pr + ' 往小估成 ' + under3 + '，得 ' + underCost3 + '，比 ' + budget3 + ' 少，所以一定够', tag: 'EST_DIR_LOW' },
+                   { label: '把 ' + pr + ' 往大估成 ' + over3 + '，得 ' + est3 + '，正好等于 ' + budget3 + '，所以实际把钱花光了', tag: 'EST_JUDGE_WRONG' }]),
+                hint: '往大估都够，实际更少，一定够。',
+                teach: [pr + ' 往大估成 ' + over3 + '：' + over3 + ' × ' + q3 + ' = ' + est3 + '（元），没超过 ' + budget3 + ' 元',
+                  '往大估都够，实际每袋 ' + pr + ' 元，花得更少，一定够']
+              }
+            ],
+            facts: { kind: 'estimate-dir', mode: 'cover', price: pr, qty: q3, budget: budget3, expect: 1 }
+          };
+        }
+
+        if (mode === 'reason') {
+          return {
+            stem: '每张桌子 68 元，学校要买 3 张，带了 210 元。小明把 68 往大估成 70，算出 70 乘 3 得 210，说：“正好 210 元，所以钱一定够。”他这样想对吗？',
+            steps: [
+              {
+                id: 'over', tier: 1, type: 'choice',
+                prompt: '小明把 68 往大估成 70，估出来的 210 元比实际花的钱多还是少？',
+                answer: 1,
+                options: opts(rng, tools.shuffle,
+                  { label: '比实际多（往大估了）', tag: null },
+                  [{ label: '比实际少', tag: 'EST_DIR_LOW' },
+                   { label: '和实际一样多', tag: 'EST_JUDGE_WRONG' }]),
+                hint: '把单价往大估，算出来的钱只会比实际多。',
+                teach: ['68 往大估成 70，算出来的 210 元是往大估的结果，比实际花的钱多']
+              },
+              {
+                id: 'final', tier: 0, type: 'choice',
+                prompt: '下面说法正确的是？',
+                answer: 1,
+                options: opts(rng, tools.shuffle,
+                  { label: '钱一定够：往大估也只要 210 元，实际每张 68 元，花得更少', tag: null },
+                  [{ label: '不够：正好 210 元会花光', tag: 'EST_JUDGE_WRONG' },
+                   { label: '无法判断够不够', tag: 'EST_JUDGE_WRONG' }]),
+                hint: '往大估都没超过带的钱，实际只会更少。',
+                teach: ['往大估：70 × 3 = 210（元），不超过带的 210 元', '实际：68 × 3 = 204（元），比 210 元少', '所以钱一定够，还会剩下 6 元']
+              }
+            ],
+            facts: { kind: 'estimate-dir', mode: 'reason', expect: 1 }
+          };
+        }
+
+        throw new Error('estimateDir: 未知 mode ' + mode);
+      }
+    };
+  };
+
+  // 20. 质量单位与从小量推算大量（综合实践·节约一粒米）
+  FAMILIES.mass = function (spec) {
+    return {
+      id: spec.id, kp: spec.kp, difficulty: spec.difficulty,
+      shape: spec.shape, method: spec.method,
+      gen: function (rng) {
+        var tools = spec._tools;
+        var mode = spec.mode || 'g';
+
+        if (mode === 'g') {
+          var n = tools.pickInt(rng, 2, 9);
+          var ans = n * 1000;
+          return {
+            stem: n + ' 千克 =（　　）克',
+            steps: [
+              {
+                id: 'rate', tier: 1, type: 'choice',
+                prompt: '1 千克等于多少克？',
+                answer: 1,
+                options: opts(rng, tools.shuffle,
+                  { label: '1000 克', tag: null },
+                  [{ label: '100 克', tag: 'MASS_RATE' },
+                   { label: '10 克', tag: 'MASS_RATE' }]),
+                hint: '千克和克之间的进率是一千。',
+                teach: ['1 千克 = 1000 克']
+              },
+              {
+                id: 'final', tier: 0, type: 'number',
+                prompt: n + ' 千克是多少克？',
+                answer: ans,
+                distractors: safeDistractors(ans,
+                  [{ value: n * 100, tag: 'MASS_RATE' }, { value: n * 10, tag: 'MASS_RATE' }],
+                  [ans + 100, ans + 10, ans - 100]),
+                hint: '千克换克，乘进率一千。',
+                teach: [n + ' × 1000 = ' + ans + '（克）']
+              }
+            ],
+            facts: { kind: 'mass', mode: 'g', n: n, expect: ans }
+          };
+        }
+
+        if (mode === 'kg') {
+          var n2 = tools.pickInt(rng, 2, 9);
+          var kg = n2 * 1000;
+          return {
+            stem: '一头大象重 ' + n2 + ' 吨，也就是（　　）千克。',
+            steps: [
+              {
+                id: 'rate', tier: 1, type: 'choice',
+                prompt: '1 吨等于多少千克？',
+                answer: 1,
+                options: opts(rng, tools.shuffle,
+                  { label: '1000 千克', tag: null },
+                  [{ label: '100 千克', tag: 'MASS_RATE' },
+                   { label: '10 千克', tag: 'MASS_RATE' }]),
+                hint: '吨和千克之间的进率是一千。',
+                teach: ['1 吨 = 1000 千克']
+              },
+              {
+                id: 'final', tier: 0, type: 'choice',
+                prompt: '也就是多少千克？',
+                answer: 1,
+                options: opts(rng, tools.shuffle,
+                  { label: kg + ' 千克', tag: null },
+                  [{ label: (n2 * 100) + ' 千克', tag: 'MASS_RATE' },
+                   { label: (n2 * 10) + ' 千克', tag: 'MASS_RATE' }]),
+                hint: '吨换千克，乘进率一千。',
+                teach: [n2 + ' × 1000 = ' + kg + '（千克）']
+              }
+            ],
+            facts: { kind: 'mass', mode: 'kg', n: n2, expect: 1 }
+          };
+        }
+
+        if (mode === 'small') {
+          var factor = tools.pickInt(rng, 20, 90);
+          var target = 100 * factor;
+          var per = 2;
+          var grams = factor * per;
+          return {
+            stem: '100 粒大米大约重 2 克。照这样计算，' + target + ' 粒大米大约重（　　）克。',
+            steps: [
+              {
+                id: 'factor', tier: 1, type: 'number',
+                prompt: target + ' 粒里面有几个 100 粒？',
+                answer: factor,
+                distractors: safeDistractors(factor,
+                  [{ value: factor * 10, tag: 'SMALL_TO_BIG' }, { value: factor / 10, tag: 'SMALL_TO_BIG' }],
+                  [factor + 1, factor + 2, factor + 10]),
+                hint: '看大量里包含几个小份，用除法。',
+                teach: [target + ' ÷ 100 = ' + factor]
+              },
+              {
+                id: 'final', tier: 0, type: 'number',
+                prompt: target + ' 粒大米大约重多少克？',
+                answer: grams,
+                distractors: safeDistractors(grams,
+                  [{ value: per, tag: 'SMALL_TO_BIG' }, { value: grams * 10, tag: 'SMALL_TO_BIG' }, { value: factor, tag: 'SMALL_TO_BIG' }],
+                  [grams + 2, grams + 10, grams - 2]),
+                hint: '先算出有几个小份，再乘每份的克数。',
+                teach: [target + ' ÷ 100 = ' + factor, factor + ' × 2 = ' + grams + '（克）']
+              }
+            ],
+            facts: { kind: 'mass', mode: 'small', target: target, factor: factor, expect: grams }
+          };
+        }
+
+        if (mode === 'rice') {
+          return {
+            stem: '100 粒大米大约重 2 克。照这样计算，1 亿粒大米大约重（　　）吨。',
+            steps: [
+              {
+                id: 'factor', tier: 1, type: 'number',
+                prompt: '1 亿粒里面有几个 100 粒？',
+                answer: 1000000,
+                distractors: safeDistractors(1000000,
+                  [{ value: 100000, tag: 'SMALL_TO_BIG' }, { value: 10000000, tag: 'SMALL_TO_BIG' }],
+                  [600000, 1200000, 900000]),
+                hint: '一亿除以一百，去掉末尾两个 0。',
+                teach: ['1 亿 = 100000000', '100000000 ÷ 100 = 1000000（个）']
+              },
+              {
+                id: 'final', tier: 0, type: 'number',
+                prompt: '1 亿粒大米大约重多少吨？',
+                answer: 2,
+                distractors: safeDistractors(2,
+                  [{ value: 2000000, tag: 'MASS_UNIT_MIX' }, { value: 2000, tag: 'MASS_UNIT_MIX' }, { value: 200, tag: 'SMALL_TO_BIG' }],
+                  [3, 4, 5, 20, 20000]),
+                hint: '先算出一共有多少克，再换算成千克、吨。',
+                teach: ['1000000 × 2 = 2000000（克）', '2000000 克 = 2000 千克 = 2 吨']
+              }
+            ],
+            facts: { kind: 'mass', mode: 'rice', expect: 2 }
+          };
+        }
+
+        if (mode === 'tofu') {
+          var pairs = [
+            { t: 2, k: 8, ans: 250 }, { t: 3, k: 5, ans: 600 },
+            { t: 4, k: 8, ans: 500 }, { t: 2, k: 4, ans: 500 }
+          ];
+          var pr = tools.shuffle(rng, pairs)[0];
+          var kg2 = pr.t * 1000;
+          var ans2 = pr.ans;
+          return {
+            stem: '1 千克黄豆能发 ' + pr.k + ' 千克豆芽。要发 ' + pr.t + ' 吨豆芽，需要多少千克黄豆？',
+            steps: [
+              {
+                id: 'convert', tier: 1, type: 'number',
+                prompt: pr.t + ' 吨 = 多少千克？',
+                answer: kg2,
+                distractors: safeDistractors(kg2,
+                  [{ value: pr.t * 100, tag: 'MASS_RATE' }, { value: pr.t * 10, tag: 'MASS_RATE' }],
+                  [kg2 + 100, kg2 + 10, kg2 - 100]),
+                hint: '吨换千克，乘进率一千。',
+                teach: [pr.t + ' × 1000 = ' + kg2 + '（千克）']
+              },
+              {
+                id: 'final', tier: 0, type: 'choice',
+                prompt: '需要多少千克黄豆？',
+                answer: 1,
+                options: opts(rng, tools.shuffle,
+                  { label: ans2 + ' 千克', tag: null },
+                  [{ label: (pr.t * pr.k) + ' 千克', tag: 'MASS_UNIT_MIX' },
+                   { label: (kg2 * pr.k) + ' 千克', tag: 'DIV_MUL_REVERSE' }]),
+                hint: '先统一成千克，再看豆芽总重量里包含几份每千克黄豆发的量。',
+                teach: [pr.t + ' 吨 = ' + kg2 + ' 千克', kg2 + ' ÷ ' + pr.k + ' = ' + ans2 + '（千克）']
+              }
+            ],
+            facts: { kind: 'mass', mode: 'tofu', expect: 1 }
+          };
+        }
+
+        throw new Error('mass: 未知 mode ' + mode);
+      }
+    };
+  };
+
   // ---- 通用"说理"家族：给需要挑战档的知识点补一道要讲道理的题 ----
   // spec 提供：stem / step1(prompt,right,wrongs,hint,teach) / final(prompt,right,wrongs,hint,teach)
   // 这类题的答案不是算出来的，是要把道理说清楚 —— 天然属于挑战档。
@@ -944,6 +1986,17 @@
       final: { prompt: '"3 楼 5 区 2 组 47 号"这个说法对吗？', right: '对',
         wrongs: [{ label: '错，应该是 3 楼 2 区 5 组', tag: 'CODE_SEG_WRONG2' }, { label: '错，序号不是 47', tag: 'CODE_SEG_WRONG2' }],
         hint: '按段读一遍核对。', teach: ['03=3 楼，05=5 区，02=2 组，47=47 号', '说法完全正确。'] }
+    },
+    'place-unit-reason': {
+      stem: '小马虎说：“在 40805000 中，4 表示 4 个千万，8 表示 8 个万。”他说得对吗？',
+      step1: { prompt: '40805000 中的 8 在哪一位？', right: '十万位',
+        wrongs: [{ label: '万位', tag: 'DIGIT_VALUE_WRONG' }, { label: '百万位', tag: 'DIGIT_VALUE_WRONG' }],
+        hint: '从右往左每四位分一级，再看 8 落在哪一位。',
+        teach: ['4080 5000 分级：万级是 4080，从右数第三位是十万位'] },
+      final: { prompt: '小马虎的说法对吗？', right: '不对：8 在十万位，表示 8 个十万',
+        wrongs: [{ label: '对：4 和 8 都表示对了', tag: 'DIGIT_VALUE_WRONG' }, { label: '不对：8 表示 8 个百万', tag: 'DIGIT_VALUE_WRONG' }],
+        hint: '先看 8 在哪一位，再看这一位的计数单位是什么。',
+        teach: ['4 在千万位，表示 4 个千万，这个说对了', '8 在十万位，表示 8 个十万，不是 8 个万', '所以小马虎说得不对'] }
     }
   };
 
@@ -1025,6 +2078,42 @@
     add('groupNumber', 'T-0107-D', 'M4A-01-07', 0.70, '组最接近某数（说理）', 'M-GROUPNUM', { hardReason: 'group-nearest' });
     add('verticalFind', 'T-0407-D', 'M4A-04-07', 0.66, '竖式错因判断（说理）', 'M-VERTICAL', { hardReason: 'vertical-which' });
     add('shelfCode', 'T-0802-E', 'M4A-08-02', 0.64, '编码按段推算（说理）', 'M-CODE2', { hardReason: 'code-segment' });
+
+    // ---- 第三批：对着《必背知识点汇总》的高频易错补的 ----
+    // 数位与计数单位
+    add('placeValue', 'T-0108-A', 'M4A-01-08', 0.38, '数位上的数字表示几个几（选择）', 'M-PLACE-UNIT', { mode: 'value' });
+    add('placeValue', 'T-0108-B', 'M4A-01-08', 0.40, '数位与计数单位辨析（判断）', 'M-PLACE-UNIT', { mode: 'judge' });
+    add('placeValue', 'T-0108-C', 'M4A-01-08', 0.50, '从右边起第几位是某数位', 'M-PLACE-UNIT', { mode: 'read-place' });
+    add('placeValue', 'T-0108-D', 'M4A-01-08', 0.60, '按数位组数（选择）', 'M-PLACE-UNIT', { mode: 'build' });
+    add('placeValue', 'T-0108-E', 'M4A-01-08', 0.66, '数位意义说理', 'M-PLACE-UNIT', { hardReason: 'place-unit-reason' });
+
+    // 组合图形面积
+    add('comboArea', 'T-0607-A', 'M4A-06-07', 0.38, '去掉一部分求剩余面积', 'M-COMBO-AREA', { mode: 'cut' });
+    add('comboArea', 'T-0607-B', 'M4A-06-07', 0.40, '剪去一角求剩余面积', 'M-COMBO-AREA', { mode: 'corner' });
+    add('comboArea', 'T-0607-E', 'M4A-06-07', 0.50, '剪最大正方形求剩余（选择）', 'M-COMBO-AREA', { mode: 'choose' });
+    add('comboArea', 'T-0607-C', 'M4A-06-07', 0.60, '四角各剪去正方形求剩余', 'M-COMBO-AREA', { mode: 'four' });
+    add('comboArea', 'T-0607-D', 'M4A-06-07', 0.62, '剪最大正方形辨析（判断）', 'M-COMBO-AREA', { mode: 'maxsquare' });
+
+    // 面积单位的正确使用
+    add('areaUnitGap', 'T-0608-A', 'M4A-06-08', 0.38, '面积带平方单位（选择）', 'M-AREA-UNIT', { mode: 'choice-unit' });
+    add('areaUnitGap', 'T-0608-B', 'M4A-06-08', 0.40, '面积单位与长度单位辨析（判断）', 'M-AREA-UNIT', { mode: 'judge' });
+    add('areaUnitGap', 'T-0608-C', 'M4A-06-08', 0.50, '已知面积和长求宽', 'M-AREA-UNIT', { mode: 'reverse' });
+    add('areaUnitGap', 'T-0608-D', 'M4A-06-08', 0.60, '长宽单位不同求面积', 'M-AREA-UNIT', { mode: 'mixunit' });
+    add('areaUnitGap', 'T-0608-E', 'M4A-06-08', 0.64, '周长围成正方形求面积', 'M-AREA-UNIT', { mode: 'perimtoarea' });
+
+    // 估算：估大与估小
+    add('estimateDir', 'T-0408-A', 'M4A-04-08', 0.38, '判断钱够不够：往大估（选择）', 'M-ESTIMATE-DIR', { mode: 'dir' });
+    add('estimateDir', 'T-0408-B', 'M4A-04-08', 0.40, '往大估算总价（填空）', 'M-ESTIMATE-DIR', { mode: 'fill' });
+    add('estimateDir', 'T-0408-C', 'M4A-04-08', 0.50, '估算方向辨析（判断）', 'M-ESTIMATE-DIR', { mode: 'judge' });
+    add('estimateDir', 'T-0408-D', 'M4A-04-08', 0.60, '带钱正好等于估大后的钱', 'M-ESTIMATE-DIR', { mode: 'cover' });
+    add('estimateDir', 'T-0408-E', 'M4A-04-08', 0.66, '估大后正好够的说理', 'M-ESTIMATE-DIR', { mode: 'reason' });
+
+    // 质量单位与从小量推算大量
+    add('mass', 'T-0901-A', 'M4A-09-01', 0.36, '千克换克（填空）', 'M-MASS', { mode: 'g' });
+    add('mass', 'T-0901-B', 'M4A-09-01', 0.40, '吨换千克（选择）', 'M-MASS', { mode: 'kg' });
+    add('mass', 'T-0901-C', 'M4A-09-01', 0.50, '从小量推算大量（克）', 'M-MASS', { mode: 'small' });
+    add('mass', 'T-0901-D', 'M4A-09-01', 0.62, '1 亿粒大米重多少吨', 'M-MASS', { mode: 'rice' });
+    add('mass', 'T-0901-E', 'M4A-09-01', 0.66, '吨与千克换算后求份数', 'M-MASS', { mode: 'tofu' });
 
     return {
       ERROR_TAGS: ERROR_TAGS,

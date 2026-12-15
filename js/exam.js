@@ -42,7 +42,7 @@
 
   /* ============================== 三套卷 ============================== */
   // 每套卷的 slot 写死模板 id：卷子结构固定、能反复对比；数字由 rng 现场生成。
-  // 覆盖全册 8 个领域，每套都全考到 —— 这是"综合"两个字的意思。
+  // 覆盖全册 8 个领域 + 综合实践（节约一粒米），每套都全考到 —— 这是"综合"两个字的意思。
   //
   // 配比（按题数）：数与运算 ~40% / 数量关系 ~20% / 图形 ~25% / 统计与编码 ~15%，
   // 和真实卷的分数分布对齐。
@@ -69,21 +69,21 @@
         { sec: 'fill', score: 2, tpl: 'T-0501-A' },   // 单价 × 数量
         { sec: 'fill', score: 2, tpl: 'T-0502-A' },   // 速度 × 时间
         { sec: 'fill', score: 2, tpl: 'T-0601-A' },   // 长方形面积（口算）
-        { sec: 'fill', score: 2, tpl: 'T-0604-E' },   // 1 平方米 = 多少平方分米
+        { sec: 'fill', score: 2, tpl: 'T-0901-A' },   // 质量单位：千克换克（新）
         { sec: 'fill', score: 2, tpl: 'T-0701-A' },   // 读条形图：某一项是多少
         // ---- 二、判断 4 题 × 2 分 = 8（真·对错两选项）----
-        { sec: 'judge', score: 2, tpl: 'T-0404-G' },  // 积末尾 0 的个数
+        { sec: 'judge', score: 2, tpl: 'T-0108-B' },  // 数位与计数单位（新）
         { sec: 'judge', score: 2, tpl: 'T-0403-D' },  // 十位乘出来的表示几个十
-        { sec: 'judge', score: 2, tpl: 'T-0606-A' },  // 周长与面积比较（新）
-        { sec: 'judge', score: 2, tpl: 'T-0606-B' },  // 周长相等面积不等（新）
+        { sec: 'judge', score: 2, tpl: 'T-0606-A' },  // 周长与面积比较
+        { sec: 'judge', score: 2, tpl: 'T-0606-B' },  // 周长相等面积不等
         // ---- 三、选择 8 题 × 3 分 = 24 ----
         { sec: 'choice', score: 3, tpl: 'T-0103-D' }, // 读作要读几个零
         { sec: 'choice', score: 3, tpl: 'T-0106-H' }, // 改写还是求近似数
-        { sec: 'choice', score: 3, tpl: 'T-0301-C' }, // 判断是否互相平行
+        { sec: 'choice', score: 3, tpl: 'T-0608-A' }, // 面积单位漏平方（新）
         { sec: 'choice', score: 3, tpl: 'T-0301-A' }, // 判断是否互相垂直
         { sec: 'choice', score: 3, tpl: 'T-0204-E' }, // 三角尺能拼出的角一次找全
         { sec: 'choice', score: 3, tpl: 'T-0404-H' }, // 积是几位数
-        { sec: 'choice', score: 3, tpl: 'T-0501-G' }, // 够不够
+        { sec: 'choice', score: 3, tpl: 'T-0408-D' }, // 估算：钱够不够，往大估（新）
         { sec: 'choice', score: 3, tpl: 'T-0801-D' }, // 身份证综合读码
         // ---- 四、计算 10 题 = 18 分（口算 6×1 + 竖式 4×3）----
         { sec: 'calc', score: 1, tpl: 'T-0401-A' },
@@ -100,7 +100,7 @@
         { sec: 'apply', score: 6, tpl: 'T-0501-B' },  // 求总价（笔算）
         { sec: 'apply', score: 6, tpl: 'T-0502-B' },  // 求速度
         { sec: 'apply', score: 6, tpl: 'T-0503-A' },  // 归一
-        { sec: 'apply', score: 6, tpl: 'T-0601-B' },  // 长方形面积（笔算）
+        { sec: 'apply', score: 6, tpl: 'T-0607-A' },  // 组合图形：菜地挖水池（新）
         { sec: 'apply', score: 6, tpl: 'T-0701-D' }   // 读图：一共多少
       ]
     },
@@ -120,19 +120,19 @@
         { sec: 'fill', score: 2, tpl: 'T-0601-C' },   // 已知面积求另一条边
         { sec: 'fill', score: 2, tpl: 'T-0602-C' },   // 已知周长求正方形面积
         { sec: 'fill', score: 2, tpl: 'T-0604-A' },   // 平方米 → 平方分米
-        { sec: 'fill', score: 2, tpl: 'T-0701-B' },   // 读图：哪一种最多
-        // ---- 二、判断 2 题 × 2 分 = 4 ----
-        { sec: 'judge', score: 2, tpl: 'T-0404-G' },
+        { sec: 'fill', score: 2, tpl: 'T-0901-C' },   // 从小量推算大量：万粒大米（新）
+        // ---- 二、判断 4 题 × 2 分 = 8 ----
+        { sec: 'judge', score: 2, tpl: 'T-0608-B' },  // 面积单位与长度单位（新）
         { sec: 'judge', score: 2, tpl: 'T-0403-D' },
         { sec: 'judge', score: 2, tpl: 'T-0606-A' },
-        { sec: 'judge', score: 2, tpl: 'T-0606-B' },
+        { sec: 'judge', score: 2, tpl: 'T-0108-B' },  // 数位与计数单位（新）
         // ---- 三、选择 8 题 × 3 分 = 24 ----
         { sec: 'choice', score: 3, tpl: 'T-0106-J' }, // 哪个数最接近 36 万
         { sec: 'choice', score: 3, tpl: 'T-0301-B' }, // 判断是否互相垂直（易混）
         { sec: 'choice', score: 3, tpl: 'T-0202-B' }, // 看图判断角的类型
         { sec: 'choice', score: 3, tpl: 'T-0204-B' }, // 一副三角尺能拼出哪个角
         { sec: 'choice', score: 3, tpl: 'T-0404-I' }, // □ 里最小填几
-        { sec: 'choice', score: 3, tpl: 'T-0405-C' }, // 两个乘数都除以几
+        { sec: 'choice', score: 3, tpl: 'T-0408-A' }, // 估算：判断钱够不够（新）
         { sec: 'choice', score: 3, tpl: 'T-0604-F' }, // 填合适的面积单位
         { sec: 'choice', score: 3, tpl: 'T-0801-E' }, // 顺序码的含义
         // ---- 四、计算 10 题 = 18 分 ----
@@ -150,7 +150,7 @@
         { sec: 'apply', score: 6, tpl: 'T-0501-D' },  // 求数量
         { sec: 'apply', score: 6, tpl: 'T-0502-D' },  // 求路程（时间要先换算）
         { sec: 'apply', score: 6, tpl: 'T-0503-B' },  // 归总
-        { sec: 'apply', score: 6, tpl: 'T-0601-D' },  // 先求面积再乘产量
+        { sec: 'apply', score: 6, tpl: 'T-0607-B' },  // 组合图形：剪去一角（新）
         { sec: 'apply', score: 6, tpl: 'T-0701-C' }   // 读图：最多比最少多多少
       ]
     },
@@ -170,9 +170,9 @@
         { sec: 'fill', score: 2, tpl: 'T-0601-E' },   // 面积单位混排
         { sec: 'fill', score: 2, tpl: 'T-0602-D' },   // 边长扩大几倍，面积扩大几倍
         { sec: 'fill', score: 2, tpl: 'T-0604-D' },   // 平方米 → 平方厘米（跨一级）
-        { sec: 'fill', score: 2, tpl: 'T-0701-F' },   // 统计图数据：合计与相差
-        // ---- 二、判断 2 题 × 2 分 = 4 ----
-        { sec: 'judge', score: 2, tpl: 'T-0404-G' },
+        { sec: 'fill', score: 2, tpl: 'T-0901-D' },   // 1 亿粒大米大约重多少吨（新）
+        // ---- 二、判断 4 题 × 2 分 = 8 ----
+        { sec: 'judge', score: 2, tpl: 'T-0108-B' },  // 数位与计数单位（新）
         { sec: 'judge', score: 2, tpl: 'T-0403-D' },
         { sec: 'judge', score: 2, tpl: 'T-0606-A' },
         { sec: 'judge', score: 2, tpl: 'T-0606-B' },
@@ -182,8 +182,8 @@
         { sec: 'choice', score: 3, tpl: 'T-0202-D' }, // 看图判断角的类型（偏难）
         { sec: 'choice', score: 3, tpl: 'T-0204-H' }, // 两个三角尺叠放
         { sec: 'choice', score: 3, tpl: 'T-0404-E' }, // 五个数字组成乘积最大的算式
-        { sec: 'choice', score: 3, tpl: 'T-0405-E' }, // 已知变化后的积倒推
-        { sec: 'choice', score: 3, tpl: 'T-0301-E' }, // 相交四角：对顶角与相邻角
+        { sec: 'choice', score: 3, tpl: 'T-0408-E' }, // 估算：估大后正好够（新）
+        { sec: 'choice', score: 3, tpl: 'T-0608-D' }, // 长宽单位不同求面积（新）
         { sec: 'choice', score: 3, tpl: 'T-0801-D' },
         // ---- 四、计算 10 题 = 18 分 ----
         { sec: 'calc', score: 1, tpl: 'T-0401-A' },
@@ -200,7 +200,7 @@
         { sec: 'apply', score: 6, tpl: 'T-0501-E' },  // 两种票价：老师全价、学生半价
         { sec: 'apply', score: 6, tpl: 'T-0502-F' },  // 相遇问题：求两地距离
         { sec: 'apply', score: 6, tpl: 'T-0503-D' },  // 双归一
-        { sec: 'apply', score: 6, tpl: 'T-0601-H' },  // 粉刷墙面，扣掉门窗
+        { sec: 'apply', score: 6, tpl: 'T-0607-C' },  // 组合图形：四角各剪去正方形（新）
         { sec: 'apply', score: 6, tpl: 'T-0701-E' }   // 读图：最多的比最少的 2 倍还多多少
       ]
     }
