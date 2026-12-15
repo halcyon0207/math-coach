@@ -15,6 +15,8 @@
   var K = window.Knowledge, T = window.Templates, E = window.Engine, S = window.Store;
   // 期末综合卷是独立的一层：它按卷面结构组题，不看掌握度（见 js/exam.js 开头）。
   var X = window.Exam;
+  // 复习重点专项：按复习重点资料的 5 个易错点分项单独练（见 js/topic.js 开头）。
+  var TP = window.Topic;
   // 哪天上学、哪天放假（含调休补班）。没引 holidays.js 时退回"周末算放假"，
   // 首页照常能用 —— 少认几个法定假日，好过整页打不开。
   var H = window.Holidays || {
@@ -175,11 +177,13 @@
       penOn: app.penOn,
       questionStartAt: app.questionStartAt,
       questions: app.session.questions,
-      // 期末卷的身份要一起存：丢了 mode 和 paperId，做一半退出再回来会被当成
-      // 普通场次 —— 卷头没了、结果页也不算分、首页那张卡也认不出这是哪一套。
+      // 期末卷/专项练习的身份要一起存：丢了 mode 和 paperId/topicId，做一半退出再回来
+      // 会被当成普通场次 —— 卷头没了、结果页也不算分、首页那张卡也认不出这是哪一套。
       mode: app.session.mode || '',
       paperId: app.session.paperId || '',
       paperName: app.session.paperName || '',
+      topicId: app.session.topicId || '',
+      topicName: app.session.topicName || '',
       totalScore: app.session.totalScore || 0
     };
     // 题目里可能带插图之类的数据，极端情况下会比较大。太大就不存草稿 ——
@@ -222,10 +226,12 @@
       endedAt: null,
       questions: d.questions,
       cursor: 0,
-      // 期末卷的身份跟着草稿回来（见 saveDraft 里那条注释）
+      // 期末卷 / 专项练习的身份跟着草稿回来（见 saveDraft 里那条注释）
       mode: d.mode || '',
       paperId: d.paperId || '',
       paperName: d.paperName || '',
+      topicId: d.topicId || '',
+      topicName: d.topicName || '',
       totalScore: d.totalScore || 0
     };
     app.cursor = Math.min(Math.max(0, d.cursor || 0), d.questions.length - 1);
@@ -267,8 +273,10 @@
     var at = d.cursor || 0;
     if (at >= d.questions.length) return '';
     var done = (d.stepStates || []).filter(function (s) { return s && s.done; }).length;
-    // 期末卷的草稿要说清是哪一套 —— 38 题的大卷子做到一半，不能只写"上次还没做完"。
-    var title = d.mode === 'exam' && d.paperName ? ('上次还没做完 · ' + d.paperName) : '上次还没做完';
+    // 期末卷 / 专项练习的草稿要说清是哪一套 —— 做到一半，不能只写"上次还没做完"。
+    var title = d.mode === 'exam' && d.paperName ? ('上次还没做完 · ' + d.paperName)
+      : d.mode === 'topic' && d.topicName ? ('上次还没做完 · ' + d.topicName + '（专项练习）')
+        : '上次还没做完';
     return '<div class="card card-due">' +
       '<h2 class="card-title">' + esc(title) + '</h2>' +
       '<p class="card-note">做到第 ' + (at + 1) + ' 题（共 ' + d.questions.length + ' 题），' +
@@ -490,6 +498,8 @@
 
       dueCard +
 
+      // 复习重点专项：单独一个板块，一项一项练，不掺进综合卷。
+      topicCard() +
       // 期末复习入口。放在「练哪个单元」和日常练习之后：它不是每天都要做的事，
       // 是快期末了才拿出来的整卷，不该抢「今天的数学」的位置。
       examCard() +
@@ -534,6 +544,59 @@
       '</div>' +
 
       '<p class="footnote">不填家庭码时，数据只保存在这台设备上。</p>';
+  }
+
+  /* ============================== 视图：复习重点专项 ============================== */
+  // 5 个高频易错点，一项一项单独练。和综合卷分开：综合卷考"整本书"，
+  // 这一块是"把一个易错点连着练透"——题只来自对应的知识点，不掺别的单元。
+  function topicCard() {
+    if (!TP) return '';
+    var state = app.state;
+    var rows = TP.TOPICS.map(function (tp) {
+      var h = TP.historyOf(state.sessions, tp.id);
+      var done = h.count
+        ? '练过 ' + h.count + ' 次' + (h.lastTotal ? '，最近对 ' + h.lastCorrect + '/' + h.lastTotal : '') +
+          (h.lastAt ? '（' + fmtDayShort(h.lastAt) + '）' : '')
+        : '还没练过';
+      return '<div class="paper-row">' +
+        '<div class="paper-main">' +
+        '<div class="paper-name">' + esc(tp.name) + '</div>' +
+        '<div class="paper-sub">' + esc(tp.sub) + '</div>' +
+        '<div class="paper-meta">' + TP.questionCountOf(tp.id) + ' 题 · 这一项单独练</div>' +
+        '<div class="paper-done">' + esc(done) + '</div>' +
+        '</div>' +
+        '<button class="btn btn-primary" data-act="start-topic" data-t="' + esc(tp.id) + '">练这一项</button>' +
+        '</div>';
+    }).join('');
+
+    return '<div class="card card-exam card-topic">' +
+      '<h2 class="card-title">复习重点 · 专项练习</h2>' +
+      '<p class="card-note">按复习重点里最容易出错的地方分项练，一项 5 题左右，' +
+      '这一项的几种题型都会出到。做错的题照样回到日常练习里，过几天再练一次。</p>' +
+      rows +
+      '</div>';
+  }
+
+  function startTopic(topicId) {
+    if (!TP) return;
+    var tp = TP.topicById(topicId);
+    if (!tp) return;
+    var seed = E.randomSeed();
+    var rng = E.mulberry32(seed);
+    app.session = TP.buildTopic(app.state, rng, topicId);
+    app.session.seed = seed;
+    app.session.tiersBefore = {};
+    app.session.questions.forEach(function (q) {
+      app.session.tiersBefore[q.kpId] = E.tierCeiling(app.state, q.kpId);
+    });
+    app.cursor = 0;
+    app.results = [];
+    app.summary = null;
+    app.submitMsg = '';
+    prepareQuestion();
+    app.view = 'practice';
+    saveDraft();
+    render();
   }
 
   /* ============================== 视图：期末复习 ============================== */
@@ -819,6 +882,7 @@
       // 期末卷上显示的是卷面位置（第几大题第几题、多少分），不是"为什么给你出这道题"——
       // 那是日常练习才有的说法，考试卷上没有。
       var isExam = app.session.mode === 'exam';
+      var isTopic = app.session.mode === 'topic';
       var whyLabel = isExam ? '卷面位置' : '为什么给你出这道题';
       // 难度档徽章是日常练习的"我练到哪一档了"，卷子上不摆这个。
       if (isExam) { tierChip = ''; tierTip = ''; }
@@ -835,9 +899,12 @@
         ? '<div class="exam-bar"><span class="exam-paper">' + esc(app.session.paperName || '期末综合卷') +
           '</span><span class="exam-sec">' + esc(q.sectionName || '') + ' · 第 ' + (q.sectionNo || '') +
           ' 题</span><span class="exam-score">' + (q.score || 1) + ' 分</span></div>'
-        : '') +
-      (isExam ? '' : '<div class="why"><span class="why-k">' + whyLabel + '</span>' + esc(q.reason) + tierTip + '</div>') +
-      (isExam ? '' : '<p class="card-note">' + esc(lastAt
+        : isTopic
+          ? '<div class="exam-bar"><span class="exam-paper">复习重点 · ' + esc(app.session.topicName || '') +
+            '</span><span class="exam-sec">专项练习</span><span class="exam-score">' + total + ' 题</span></div>'
+          : '') +
+      (isExam || isTopic ? '' : '<div class="why"><span class="why-k">' + whyLabel + '</span>' + esc(q.reason) + tierTip + '</div>') +
+      (isExam || isTopic ? '' : '<p class="card-note">' + esc(lastAt
         ? ('这块知识上次练过：' + fmtDay(lastAt))
         : '这块知识这是第一次练') + '</p>') +
       '<div class="card card-q">' +
@@ -1402,10 +1469,14 @@
         '<div class="card"><h2 class="card-title">各大题得分</h2>' + secRows + '</div>';
     }
 
+    // 专项练习：结果页说清是练的哪一项
+    var isTopicRes = !!(app.session && app.session.mode === 'topic');
+    var topicName = isTopicRes ? (app.session.topicName || '') : '';
+
     return '' +
       '<div class="topbar">' +
       '<span class="topbar-right"></span>' +
-      '<span class="topbar-title">' + (examBlock ? '这一卷的结果' : '今天的结果') + '</span>' +
+      '<span class="topbar-title">' + (examBlock ? '这一卷的结果' : isTopicRes ? '这一项的结果' : '今天的结果') + '</span>' +
       '<span class="topbar-right"></span>' +
       '</div>' +
 
@@ -1413,7 +1484,7 @@
 
       (examBlock ? '' : '<div class="card card-result">' +
       '<div class="big-score">' + s.correct + '<span class="big-score-total">/' + s.total + '</span></div>' +
-      '<div class="score-note">' + esc(headline) + '</div>' +
+      '<div class="score-note">' + esc(topicName ? topicName + ' · ' + headline : headline) + '</div>' +
       '<div class="score-sub">' + (s.hintUsed
         ? '其中 ' + s.hintUsed + ' 道用了提示。用提示是好事，说明你在想办法。'
         : '这次一道都没用提示，很专注。') + '</div>' +
@@ -2004,6 +2075,11 @@
       rec.score = X.scoreOf(app.session, app.results).got;
       rec.fullScore = app.session.totalScore;
     }
+    // 专项练习记下是哪一项：首页五行要显示"练过几次、最近对几道"。
+    if (app.session.mode === 'topic') {
+      rec.topicId = app.session.topicId;
+      rec.topicName = app.session.topicName;
+    }
     app.state.sessions.push(rec);
     trimSessions();
     clearDraft();       // 这一场做完了，草稿不用留
@@ -2034,6 +2110,10 @@
         qrec.paperId = app.session.paperId;
         qrec.score = X.scoreOf(app.session, app.results).got;
         qrec.fullScore = app.session.totalScore;
+      }
+      if (app.session.mode === 'topic') {
+        qrec.topicId = app.session.topicId;
+        qrec.topicName = app.session.topicName;
       }
       app.state.sessions.push(qrec);
       trimSessions();
@@ -2813,6 +2893,7 @@
       return render();
     }
     if (act === 'start-exam') { startExam(t.getAttribute('data-p')); return; }
+    if (act === 'start-topic') { startTopic(t.getAttribute('data-t')); return; }
     if (act === 'unit') {
       app.state.unit = t.getAttribute('data-u') || 'all';
       saveState();
